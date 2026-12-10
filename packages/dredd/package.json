@@ -77,7 +77,7 @@
     "eslint-config-prettier": "10.1.8",
     "esmock": "3.0.0",
     "express": "^5",
-    "globals": "17.11.0",
+    "globals": "17.15.0",
     "mocha": "11.8.0",
     "nock": "15.0.7",
     "prettier": "3.10.2",
