@@ -12,17 +12,17 @@ describe('init._applyAnswers()', () => {
     appveyor: sinon.spy(),
     circleci: sinon.spy(),
     travisci: sinon.spy(),
-    wercker: sinon.spy(),
+    githubactions: sinon.spy(),
   };
 
   beforeEach(() => Object.keys(ci).forEach((name) => ci[name].resetHistory()));
 
   it('applies the API description and the API host as positional CLI arguments', () => {
     const config = applyAnswers(createConfig(), {
-      apiDescription: 'apiary.yaml',
+      apiDescription: 'openapi.yaml',
       apiHost: 'http://127.0.0.1:5000',
     });
-    assert.deepEqual(config._, ['apiary.yaml', 'http://127.0.0.1:5000']);
+    assert.deepEqual(config._, ['openapi.yaml', 'http://127.0.0.1:5000']);
   });
   it('sets the server', () => {
     const config = applyAnswers(createConfig(), { server: 'npm start' });
@@ -41,8 +41,8 @@ describe('init._applyAnswers()', () => {
     assert.deepEqual(config.custom, {});
   });
   it('creates selected CI configuration if asked', () => {
-    applyAnswers(createConfig(), { createCI: 'wercker' }, { ci });
-    assert.isTrue(ci.wercker.calledOnce);
+    applyAnswers(createConfig(), { createCI: 'githubactions' }, { ci });
+    assert.isTrue(ci.githubactions.calledOnce);
     assert.isFalse(
       ci.appveyor.called || ci.circleci.called || ci.travisci.called,
     );
@@ -51,33 +51,37 @@ describe('init._applyAnswers()', () => {
     applyAnswers(createConfig(), { appveyor: true }, { ci });
     assert.isTrue(ci.appveyor.calledOnce);
     assert.isFalse(
-      ci.circleci.called || ci.travisci.called || ci.wercker.called,
+      ci.circleci.called || ci.travisci.called || ci.githubactions.called,
     );
   });
   it('updates CircleCI if asked', () => {
     applyAnswers(createConfig(), { circleci: true }, { ci });
     assert.isTrue(ci.circleci.calledOnce);
     assert.isFalse(
-      ci.appveyor.called || ci.travisci.called || ci.wercker.called,
+      ci.appveyor.called || ci.travisci.called || ci.githubactions.called,
     );
   });
   it('updates Travis CI if asked', () => {
     applyAnswers(createConfig(), { travisci: true }, { ci });
     assert.isTrue(ci.travisci.calledOnce);
     assert.isFalse(
-      ci.appveyor.called || ci.circleci.called || ci.wercker.called,
+      ci.appveyor.called || ci.circleci.called || ci.githubactions.called,
     );
   });
-  it('updates Wercker if asked', () => {
-    applyAnswers(createConfig(), { wercker: true }, { ci });
-    assert.isTrue(ci.wercker.calledOnce);
+  it('updates GitHub Actions if asked', () => {
+    applyAnswers(createConfig(), { githubactions: true }, { ci });
+    assert.isTrue(ci.githubactions.calledOnce);
     assert.isFalse(
       ci.appveyor.called || ci.circleci.called || ci.travisci.called,
     );
   });
   it('updates multiple CIs if asked', () => {
-    applyAnswers(createConfig(), { wercker: true, circleci: true }, { ci });
-    assert.isTrue(ci.circleci.calledOnce && ci.wercker.calledOnce);
+    applyAnswers(
+      createConfig(),
+      { githubactions: true, circleci: true },
+      { ci },
+    );
+    assert.isTrue(ci.circleci.calledOnce && ci.githubactions.calledOnce);
     assert.isFalse(ci.appveyor.called || ci.travisci.called);
   });
 });
