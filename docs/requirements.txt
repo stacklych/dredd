@@ -3,7 +3,7 @@
 # (sphinxcontrib-*, Jinja2, Pygments, docutils, requests, ...).
 
 sphinx==9.1.0
-sphinx-book-theme==1.2.0
+sphinx-book-theme==1.4.0
 pydata-sphinx-theme==0.16.1
 sphinx-tabs==3.5.0
 
