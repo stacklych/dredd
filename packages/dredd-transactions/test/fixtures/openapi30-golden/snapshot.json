@@ -1730,6 +1730,75 @@
     ],
     "annotations": []
   },
+  "packages/dredd/test/fixtures/non-2xx-responses.yaml": {
+    "transactions": [
+      {
+        "name": "Error responses API > /items/{id} > GET > 200 > application/json",
+        "request": {
+          "method": "GET",
+          "uri": "/items/1",
+          "headers": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ],
+          "body": ""
+        },
+        "response": {
+          "status": "200",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\"id\":\"1\"}"
+        },
+        "origin": {
+          "filename": "apiDescription.yaml",
+          "apiName": "Error responses API",
+          "resourceGroupName": "",
+          "resourceName": "/items/{id}",
+          "actionName": "GET",
+          "exampleName": "200 > application/json"
+        }
+      },
+      {
+        "name": "Error responses API > /items/{id} > GET > 404 > application/json",
+        "request": {
+          "method": "GET",
+          "uri": "/items/1",
+          "headers": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ],
+          "body": ""
+        },
+        "response": {
+          "status": "404",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\"message\":\"Not found\"}"
+        },
+        "origin": {
+          "filename": "apiDescription.yaml",
+          "apiName": "Error responses API",
+          "resourceGroupName": "",
+          "resourceName": "/items/{id}",
+          "actionName": "GET",
+          "exampleName": "404 > application/json"
+        }
+      }
+    ],
+    "annotations": []
+  },
   "packages/dredd/test/fixtures/openapi.yaml": {
     "transactions": [
       {

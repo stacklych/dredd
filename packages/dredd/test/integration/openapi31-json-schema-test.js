@@ -3,6 +3,9 @@ import { assert } from 'chai';
 import Dredd from '../../lib/Dredd';
 import { runDreddWithServer, createServer } from './helpers';
 
+// The fixture documents only a 404 response. Error responses are skipped by
+// default, so name it in `only` to test it.
+const ONLY = ['/resource > GET > 404 > application/json; charset=utf-8'];
 const FIXTURE_PATH = './test/fixtures/openapi31-json-schema.yml';
 const VALID_PROBLEM_BODY = {
   type: 'https://problems.saas-coaching.com/not_found',
@@ -26,7 +29,7 @@ describe('OpenAPI 3.1 JSON Schema validation', () => {
           .set('Content-Type', 'application/json')
           .send(JSON.stringify(VALID_PROBLEM_BODY)),
       );
-      const dredd = new Dredd({ options: { path: FIXTURE_PATH } });
+      const dredd = new Dredd({ options: { path: FIXTURE_PATH, only: ONLY } });
 
       runDreddWithServer(dredd, app, (error, info) => {
         runtimeInfo = info;
@@ -49,7 +52,7 @@ describe('OpenAPI 3.1 JSON Schema validation', () => {
           .set('Content-Type', 'application/json')
           .send(JSON.stringify({ ...VALID_PROBLEM_BODY, status: '404' })),
       );
-      const dredd = new Dredd({ options: { path: FIXTURE_PATH } });
+      const dredd = new Dredd({ options: { path: FIXTURE_PATH, only: ONLY } });
 
       runDreddWithServer(dredd, app, (error, info) => {
         runtimeInfo = info;
@@ -80,7 +83,7 @@ describe('OpenAPI 3.1 JSON Schema validation', () => {
             JSON.stringify({ ...VALID_PROBLEM_BODY, trace_id: 'not-a-uuid' }),
           ),
       );
-      const dredd = new Dredd({ options: { path: FIXTURE_PATH } });
+      const dredd = new Dredd({ options: { path: FIXTURE_PATH, only: ONLY } });
 
       runDreddWithServer(dredd, app, (error, info) => {
         runtimeInfo = info;
@@ -109,7 +112,7 @@ describe('OpenAPI 3.1 JSON Schema validation', () => {
           .set('Content-Type', 'application/json')
           .send('not-json'),
       );
-      const dredd = new Dredd({ options: { path: FIXTURE_PATH } });
+      const dredd = new Dredd({ options: { path: FIXTURE_PATH, only: ONLY } });
 
       runDreddWithServer(dredd, app, (error, info) => {
         runtimeInfo = info;

@@ -228,6 +228,9 @@ class TransactionRunner {
   error: any;
   // Set by `config()` and across the run; loosely typed runtime members.
   multipleApiDescriptions?: boolean;
+  // Transactions skipped only because their response is not 2xx.
+  skippedByDefault: WeakSet<object> = new WeakSet();
+  reportedDefaultSkip = false;
   parsedUrl: any;
   // Attached to the runner by addHooks (external mutation).
   hooks: any;
@@ -575,8 +578,14 @@ class TransactionRunner {
       );
     }
 
-    // Transaction skipping (can be modified in hooks).
-    const skip = false;
+    // Transaction skipping (can be modified in hooks). As in Dredd before the
+    // fork, only 2xx responses are tested by default: a documented error
+    // response (4xx/5xx) cannot be produced by the same request as the success
+    // case. A hook sets `transaction.skip = false` to test one, and naming it
+    // in --only runs it too.
+    const skip =
+      !/^2\d\d$/.test(`${expected.statusCode || 200}`) &&
+      !Array.from(configuration.only || []).includes(transaction.name);
     delete transaction.apiDescription;
 
     const configuredTransaction = {
@@ -593,6 +602,9 @@ class TransactionRunner {
       protocol: this.parsedUrl.protocol,
       skip,
     };
+    if (skip) {
+      this.skippedByDefault.add(configuredTransaction);
+    }
 
     return configuredTransaction;
   }
@@ -799,12 +811,34 @@ class TransactionRunner {
 
     this.ensureTransactionErrors(transaction);
 
-    if (transaction.skip) {
-      logger.debug(
-        'HTTP transaction was marked in hooks as to be skipped. Skipping',
-      );
+    // Listing names and dry runs cover every transaction, including the ones
+    // skipped by default, so their names can be used in hooks and --only.
+    if (this.configuration.names) {
+      reporterOutputLogger.info(transaction.name);
       transaction.test = test;
-      this.skipTransaction(transaction, 'Skipped in before hook');
+      this.skipTransaction(transaction);
+      return callback();
+    }
+    if (transaction.skip) {
+      transaction.test = test;
+      if (this.skippedByDefault.has(transaction)) {
+        logger.debug('Not a 2xx response; skipped by default.');
+        if (!this.reportedDefaultSkip) {
+          this.reportedDefaultSkip = true;
+          reporterOutputLogger.info(
+            'Responses other than 2xx are skipped by default. To test one, set transaction.skip = false in a hook, or name it in --only.',
+          );
+        }
+        this.skipTransaction(
+          transaction,
+          'Skipped by default: only 2xx responses are tested. Set transaction.skip = false in a hook, or name it in --only, to test it.',
+        );
+      } else {
+        logger.debug(
+          'HTTP transaction was marked in hooks as to be skipped. Skipping',
+        );
+        this.skipTransaction(transaction, 'Skipped in before hook');
+      }
       return callback();
     }
     if (transaction.fail) {
@@ -820,12 +854,6 @@ class TransactionRunner {
     }
     if (this.configuration['dry-run']) {
       reporterOutputLogger.info('Dry run. Not performing HTTP request');
-      transaction.test = test;
-      this.skipTransaction(transaction);
-      return callback();
-    }
-    if (this.configuration.names) {
-      reporterOutputLogger.info(transaction.name);
       transaction.test = test;
       this.skipTransaction(transaction);
       return callback();

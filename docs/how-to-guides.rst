@@ -581,7 +581,7 @@ In OpenAPI 3, each response of an operation is compiled into its own HTTP transa
                  example:
                    message: Validation failed
 
-Dredd compiles one transaction per response and tests all of them, with these names:
+Dredd compiles one transaction per response, with these names:
 
 ::
 
@@ -589,16 +589,21 @@ Dredd compiles one transaction per response and tests all of them, with these na
    info: /resource/{id} > Update Resource > 200 > application/json
    info: /resource/{id} > Update Resource > 400 > application/json
 
-If you don’t want to test a particular response, you can skip it in a :ref:`hook <hooks>`:
+By default, Dredd tests only the ``2xx`` responses. The others are reported as *skipped*, because the request that produces a success response cannot produce an error response too. To test an error response, turn it on in a :ref:`hook <hooks>` and change the request so the API answers with that error:
 
 .. code-block:: javascript
 
    var hooks = require('hooks');
 
    hooks.before('/resource/{id} > Update Resource > 400 > application/json', function (transaction, done) {
-     transaction.skip = true;
+     transaction.skip = false;
+     transaction.request.body = JSON.stringify({ color: 42 });
      done();
    });
+
+Naming a transaction in :option:`--only` also tests it, even when its response is not ``2xx``.
+
+To skip a ``2xx`` response you don't want to test, set ``transaction.skip = true`` in a hook.
 
 In case you need to perform particular request with different URI parameters and standard inheritance of URI parameters isn’t working for you, try :ref:`modifying transaction before its execution <modifying-transaction-request-body-prior-to-execution>` in hooks.
 
