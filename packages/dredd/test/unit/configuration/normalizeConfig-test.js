@@ -118,10 +118,10 @@ describe('normalizeConfig()', () => {
     });
 
     describe('user', () => {
-      const result = coerceUserOption({ user: 'apiary' });
+      const result = coerceUserOption({ user: 'alice' });
 
       it('coerces to base64 encoded "header"', () => {
-        assert.deepEqual(result.header, ['Authorization: Basic YXBpYXJ5']);
+        assert.deepEqual(result.header, ['Authorization: Basic YWxpY2U=']);
       });
 
       it('removes "user" option', () => {

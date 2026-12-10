@@ -236,7 +236,7 @@ export function spawn(...args: any[]): DreddChildProcess {
     // How to distinguish a process was killed?
     //
     // UNIX:
-    // - exitStatus is null or 137 or... https://github.com/apiaryio/dredd/issues/735
+    // - exitStatus is null or 137 (128 + SIGKILL)
     // - signal is 'SIGKILL'
     //
     // Windows:

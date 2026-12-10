@@ -56,7 +56,7 @@ describe('TransactionRunner', () => {
 
   describe('config(config)', () => {
     describe('when single file in apiDescriptions is present', () =>
-      it('should set multiBlueprint to false', () => {
+      it('should set multipleApiDescriptions to false', () => {
         configuration = {
           endpoint: 'http://127.0.0.1:3000',
           emitter: new EventEmitter(),
@@ -72,11 +72,11 @@ describe('TransactionRunner', () => {
         runner = new Runner(configuration);
         runner.config(configuration);
 
-        assert.notOk(runner.multiBlueprint);
+        assert.notOk(runner.multipleApiDescriptions);
       }));
 
     describe('when multiple files in apiDescriptions are present', () =>
-      it('should set multiBlueprint to true', () => {
+      it('should set multipleApiDescriptions to true', () => {
         configuration = {
           endpoint: 'http://127.0.0.1:3000',
           emitter: new EventEmitter(),
@@ -94,7 +94,7 @@ describe('TransactionRunner', () => {
         runner = new Runner(configuration);
         runner.config(configuration);
 
-        assert.isOk(runner.multiBlueprint);
+        assert.isOk(runner.multipleApiDescriptions);
       }));
   });
 
@@ -327,14 +327,14 @@ describe('TransactionRunner', () => {
 
     describe('when processing multiple API description documents', () =>
       it('should include api name in the transaction name', () => {
-        runner.multiBlueprint = true;
+        runner.multipleApiDescriptions = true;
         const configuredTransaction = runner.configureTransaction(transaction);
         assert.include(configuredTransaction.name, 'Machines API');
       }));
 
     describe('when processing only single API description document', () =>
       it('should not include api name in the transaction name', () => {
-        runner.multiBlueprint = false;
+        runner.multipleApiDescriptions = false;
         const configuredTransaction = runner.configureTransaction(transaction);
         assert.notInclude(configuredTransaction.name, 'Machines API');
       }));

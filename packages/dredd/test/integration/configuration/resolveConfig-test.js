@@ -92,12 +92,12 @@ describe('resolveConfig()', () => {
       const { config } = resolveConfig({
         server: 'http://127.0.0.1',
         options: {
-          endpoint: 'https://apiary.io',
+          endpoint: 'https://api.example.com',
         },
       });
 
       it('treats "options.endpoint" as higher priority', () => {
-        assert.propertyVal(config, 'endpoint', 'https://apiary.io');
+        assert.propertyVal(config, 'endpoint', 'https://api.example.com');
       });
       it('removes deprecated "server" root option', () => {
         assert.notProperty(config, 'server');
@@ -137,7 +137,7 @@ describe('resolveConfig()', () => {
         server: 'http://127.0.0.1',
         options: {
           server: 'npm start',
-          endpoint: 'https://apiary.io',
+          endpoint: 'https://api.example.com',
         },
       });
 
@@ -145,7 +145,7 @@ describe('resolveConfig()', () => {
         assert.propertyVal(config, 'server', 'npm start');
       });
       it('takes "options.endpoint" as a priority over root "server"', () => {
-        assert.propertyVal(config, 'endpoint', 'https://apiary.io');
+        assert.propertyVal(config, 'endpoint', 'https://api.example.com');
       });
     });
   });

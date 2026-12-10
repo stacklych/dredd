@@ -30,7 +30,7 @@
   },
   "custom": {
     "alias": "j",
-    "description": "Pass custom key-value configuration data delimited by a colon. E.g. -j 'a:b'",
+    "description": "Pass custom key-value data to hooks, delimited by a colon. E.g. -j 'env:staging'. JavaScript hooks read it as hooks.configuration.custom.",
     "default": []
   },
   "names": {

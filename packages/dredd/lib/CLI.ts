@@ -319,7 +319,7 @@ Example:
     };
   }
 
-  moveBlueprintArgToPath() {
+  ensurePathIsArray() {
     // Transform path and p argument to array if it's not
     if (!Array.isArray(this.argv.path)) {
       this.argv.path = this.argv.p = [this.argv.path];
@@ -329,7 +329,7 @@ Example:
   checkRequiredArgs() {
     let argError = false;
 
-    // If 'blueprint' is missing
+    // If the API description document is missing
     if (!this.argv._[0]) {
       console.error('\nError: Must specify path to API description document.');
       argError = true;
@@ -497,8 +497,7 @@ ${packageData.name} v${packageData.version} \
     }
   }
 
-  // This should be handled in a better way in the future:
-  // https://github.com/apiaryio/dredd/issues/625
+  // Environment details for bug reports; printed only at debug level.
   logDebuggingInfo(config: Record<string, any>) {
     logger.debug('Dredd version:', packageData.version);
     logger.debug('Node.js version:', process.version);
@@ -528,7 +527,7 @@ ${packageData.name} v${packageData.version} \
         this.loadDreddFile,
         this.parseCustomConfig,
         this.checkRequiredArgs,
-        this.moveBlueprintArgToPath,
+        this.ensurePathIsArray,
       ]) {
         task.call(this);
         if (this.finished) {

@@ -56,7 +56,7 @@ describe('CLI - Server Process', () => {
     describe('when is not running', () => {
       let cliInfo;
       const args = [
-        './test/fixtures/apiary.yaml',
+        './test/fixtures/openapi.yaml',
         `http://127.0.0.1:${NON_EXISTENT_PORT}`,
       ];
 
@@ -159,7 +159,7 @@ describe('CLI - Server Process', () => {
       },
       {
         description: 'when crashes during requests',
-        apiDescriptionDocument: './test/fixtures/apiary.yaml',
+        apiDescriptionDocument: './test/fixtures/openapi.yaml',
         server: `node test/fixtures/scripts/dummy-server-crash.js ${DEFAULT_SERVER_PORT}`,
         expectServerBoot: true,
       },
@@ -171,7 +171,7 @@ describe('CLI - Server Process', () => {
       },
       {
         description: 'when killed during requests',
-        apiDescriptionDocument: './test/fixtures/apiary.yaml',
+        apiDescriptionDocument: './test/fixtures/openapi.yaml',
         server: `node test/fixtures/scripts/dummy-server-kill.js ${DEFAULT_SERVER_PORT}`,
         expectServerBoot: true,
       },

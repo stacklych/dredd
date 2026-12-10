@@ -129,7 +129,7 @@ describe('CLI class', () => {
     it('should set finished to true (keeps false)', () =>
       assert.isTrue(dc.finished));
 
-    it('ends with an error message about missing blueprint-file', () =>
+    it('ends with an error message about missing API description document', () =>
       assert.include(stderr, 'Must specify path to API description document.'));
 
     it('ends with an error message about missing api endpoint.', () =>
@@ -196,7 +196,7 @@ describe('CLI class', () => {
     });
   });
 
-  describe('run with argv set to load regular blueprint', () => {
+  describe('run with argv set to load a regular API description', () => {
     let dc;
     let returnGood = true;
 

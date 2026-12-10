@@ -101,8 +101,8 @@ export default function annotationToLoggerInfo(
     return { level, message };
   }
 
-  // See https://github.com/apiaryio/dredd-transactions/issues/275 why this
-  // is handled in a different way than parser annotations
+  // Compiler annotations carry no source position, so they name the
+  // transaction they belong to instead of a line number.
   const message =
     `${formatComponent(annotation.component)} ${annotation.type}` +
     ` in ${apiDescriptionLocation} (${compileTransactionName(
