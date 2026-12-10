@@ -1643,10 +1643,10 @@ eslint@^10:
     natural-compare "^1.4.0"
     optionator "^0.9.3"
 
-esmock@2.7.6:
-  version "2.7.6"
-  resolved "https://registry.yarnpkg.com/esmock/-/esmock-2.7.6.tgz#643b911398124cdaa60806d7d38074f0238bbb6c"
-  integrity sha512-Moibxg8tl+wUeuDZZxHC9yVFi+rYITrPsu8/JDmO9AWVaXiWrFyvklruDv7pP7h3t0UqqPpZiCaZ51lzwVRK8A==
+esmock@3.0.0:
+  version "3.0.0"
+  resolved "https://registry.yarnpkg.com/esmock/-/esmock-3.0.0.tgz#21a8acffba03b11469deb72dc440eb73e10296d3"
+  integrity sha512-pAMErd5EJ5LdERCsNypz23EgLERY1DAccin0lo9odUqAn5zAhXJbhdHddAx6WycMl9clexmAIStL0f5axvdvsg==
 
 espree@^11.2.0:
   version "11.2.0"
