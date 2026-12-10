@@ -1,6 +1,6 @@
 {
   "name": "@stacklych/dredd",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "HTTP API Testing Framework",
   "type": "module",
   "main": "build/index.js",
@@ -42,7 +42,7 @@
     "access": "public"
   },
   "dependencies": {
-    "@stacklych/dredd-transactions": "^0.6.0",
+    "@stacklych/dredd-transactions": "^0.7.0",
     "ajv": "8.20.0",
     "ajv-formats": "3.0.1",
     "async": "3.2.6",

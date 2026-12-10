@@ -14,10 +14,16 @@ CLI on top of `node:22-alpine`, with `dredd` available on the `PATH`.
 **OpenAPI 3.0, 3.1, and 3.2 only.** API Blueprint and OpenAPI 2 (Swagger) are
 not supported — convert older descriptions to OpenAPI 3 first.
 
+## What Dredd checks
+
+Each documented 2xx response: status code, required headers, `Content-Type`
+media type, and the body against its schema or example. Error responses
+(4xx/5xx) are skipped by default and can be turned on in hooks.
+
 ## Tags
 
 - `latest` — the most recent release
-- `X.Y.Z` and `X.Y` — specific release versions (e.g. `0.6.0`, `0.6`)
+- `X.Y.Z` and `X.Y` — specific release versions (e.g. `0.7.0`, `0.7`)
 
 Images are published for `linux/amd64` and `linux/arm64`.
 

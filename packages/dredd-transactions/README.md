@@ -90,6 +90,11 @@ encoding objects.
 
 `apiElements` keeps its historical name; it is a plain object, not API Elements.
 
+**Changed in 0.7.0:** up to 0.6.x, `apiElements` was an API Elements tree from
+Apiary's parser. If your code read that tree directly, read
+`apiElements.openapi` and `apiElements.annotations` instead. Code that only
+passes the parse result to `compile()` needs no change.
+
 ### Compile result
 
 | Field | Type | Meaning |
