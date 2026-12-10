@@ -10,6 +10,7 @@
 
 .. _OpenAPI 3: https://spec.openapis.org/oas/v3.0.4.html
 .. _OpenAPI 3.1: https://spec.openapis.org/oas/v3.1.2.html
+.. _OpenAPI 3.2: https://spec.openapis.org/oas/v3.2.0.html
 
 
 .. JSON Schema
