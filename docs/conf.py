@@ -87,6 +87,9 @@ html_theme_options = {
         'image_dark': '_static/images/dredd-logo.svg',
         'text': 'dredd',
     },
+    # pydata-sphinx-theme 0.20 adds a search button to a top header, which
+    # duplicates the sidebar search; keep the header empty as before.
+    'navbar_persistent': [],
 }
 
 # The name of an image file (relative to this directory) to use as a favicon of
