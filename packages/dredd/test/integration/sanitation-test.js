@@ -154,7 +154,9 @@ describe('Sanitation of Reported Data', () => {
 
     before((done) => {
       const dredd = createDreddFromFixture(events, 'request-body-attribute');
-      const app = createServerFromResponse({ name: 123 }); // 'name' should be string → failing test
+      // The example names 'name', so a body without it fails. (Example-based
+      // validation checks keys, not value types.)
+      const app = createServerFromResponse({ nickname: 'Alice' });
 
       runDreddWithServer(dredd, app, (err, runtimeInfo) => {
         if (err) {

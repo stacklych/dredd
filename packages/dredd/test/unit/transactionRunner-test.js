@@ -319,8 +319,35 @@ describe('TransactionRunner', () => {
             configuredTransaction = runner.configureTransaction(transaction);
           });
 
-          it('does not skip the transaction by default', () =>
-            assert.isFalse(configuredTransaction.skip));
+          it('skips the transaction by default', () =>
+            assert.isTrue(configuredTransaction.skip));
+        }),
+      );
+
+      it('does not skip it when --only names it', () => {
+        transaction.response.status = '404';
+        transaction.apiDescription = {
+          mediaType: 'application/vnd.oai.openapi',
+        };
+        const { name } = runner.configureTransaction(clone(transaction));
+        const previousOnly = runner.configuration.only;
+        runner.configuration.only = [name];
+        try {
+          assert.isFalse(runner.configureTransaction(transaction).skip);
+        } finally {
+          runner.configuration.only = previousOnly;
+        }
+      });
+    });
+
+    describe('when a transaction has a 2xx status code', () => {
+      ['200', '201', 204, '299'].forEach((status) =>
+        it(`does not skip status ${JSON.stringify(status)}`, () => {
+          transaction.response.status = status;
+          transaction.apiDescription = {
+            mediaType: 'application/vnd.oai.openapi',
+          };
+          assert.isFalse(runner.configureTransaction(transaction).skip);
         }),
       );
     });

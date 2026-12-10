@@ -55,10 +55,42 @@ describe('in-house validator', () => {
       ]);
     });
 
-    it('treats content-type value case-insensitively but charset-sensitively', () => {
+    it('treats the content-type media type case-insensitively', () => {
       assert.isTrue(run({ 'content-type': 'Application/JSON' }, J).valid);
-      assert.isFalse(
+    });
+
+    it('allows a charset the description does not name', () => {
+      assert.isTrue(
         run(J, { 'content-type': 'application/json; charset=utf-8' }).valid,
+      );
+    });
+
+    it('requires the parameters the description names', () => {
+      const expected = { 'content-type': 'text/plain; charset=utf-8' };
+      assert.isTrue(
+        run(expected, { 'content-type': 'text/plain;charset="UTF-8"' }).valid,
+      );
+      assert.isTrue(
+        run(expected, {
+          'content-type': 'text/plain; charset=utf-8; format=flowed',
+        }).valid,
+      );
+      assert.deepEqual(
+        messages(run(expected, { 'content-type': 'text/plain' })),
+        ['At \'/content-type\' No enum match for: "text/plain"'],
+      );
+      assert.isFalse(
+        run(expected, { 'content-type': 'text/plain; charset=iso-8859-1' })
+          .valid,
+      );
+    });
+
+    it('still fails a different media type that carries a charset', () => {
+      assert.isFalse(
+        run(
+          { 'content-type': 'application/hal+json' },
+          { 'content-type': 'application/json; charset=utf-8' },
+        ).valid,
       );
     });
 
