@@ -85,7 +85,7 @@ export function prompt(
           name: 'apiDescription',
           message: 'Location of the API description document',
           type: 'input',
-          default: config.blueprint || detected.apiDescription,
+          default: detected.apiDescription,
         },
         {
           name: 'server',
@@ -98,6 +98,14 @@ export function prompt(
           message: 'Host of the API under test',
           type: 'input',
           default: config.endpoint || 'http://127.0.0.1:3000',
+        },
+        {
+          name: 'githubactions',
+          message:
+            'Found GitHub Actions workflows, do you want to add a Dredd workflow?',
+          type: 'confirm',
+          default: true,
+          when: () => detected.ci.includes('githubactions'),
         },
         {
           name: 'appveyor',
@@ -121,13 +129,6 @@ export function prompt(
           when: () => detected.ci.includes('travisci'),
         },
         {
-          name: 'wercker',
-          message: 'Found Wercker configuration, do you want to add Dredd?',
-          type: 'confirm',
-          default: true,
-          when: () => detected.ci.includes('wercker'),
-        },
-        {
           name: 'ci',
           message:
             'Dredd is best served with Continuous Integration. Do you want to create CI configuration?',
@@ -139,12 +140,12 @@ export function prompt(
           name: 'createCI',
           message: 'Which CI do you want to use?',
           type: 'list',
-          default: 'travisci',
+          default: 'githubactions',
           choices: [
+            { name: 'GitHub Actions', value: 'githubactions' },
             { name: 'AppVeyor', value: 'appveyor' },
             { name: 'CircleCI', value: 'circleci' },
             { name: 'Travis CI', value: 'travisci' },
-            { name: 'Wercker (Oracle Container Pipelines)', value: 'wercker' },
           ],
           when: (answers: any) => answers.ci,
         },
@@ -161,10 +162,10 @@ export function applyAnswers(
   options: { ci?: Record<string, (options?: any) => void> } = {},
 ): any {
   const ci: Record<string, (options?: any) => void> = options.ci || {
+    githubactions: updateGitHubActions,
     appveyor: updateAppVeyor,
     circleci: updateCircleCI,
     travisci: updateTravisCI,
-    wercker: updateWercker,
   };
 
   config._[0] = answers.apiDescription;
@@ -244,7 +245,8 @@ export function updateCircleCI(options: { editYaml?: typeof editYaml } = {}) {
       contents.jobs = {};
     }
     contents.jobs.dredd = {
-      docker: [{ image: 'circleci/node:latest' }],
+      // The legacy `circleci/node` images are deprecated; `cimg/node` replaces them.
+      docker: [{ image: 'cimg/node:lts' }],
       steps: ['checkout', { run: INSTALL_DREDD }, { run: RUN_DREDD }],
     };
   });
@@ -270,22 +272,31 @@ export function updateTravisCI(options: { editYaml?: typeof editYaml } = {}) {
   });
 }
 
-export function updateWercker(options: { editYaml?: typeof editYaml } = {}) {
+// Adds a separate workflow file, so existing workflows are never rewritten.
+export function updateGitHubActions(
+  options: { editYaml?: typeof editYaml } = {},
+) {
   const edit = options.editYaml || editYaml;
 
-  edit('wercker.yml', (contents) => {
-    if (!contents.box) {
-      contents.box = 'node';
+  edit('.github/workflows/dredd.yml', (contents) => {
+    if (!contents.name) {
+      contents.name = 'Dredd';
     }
-
-    if (!contents.build) {
-      contents.build = {};
+    if (!contents.on) {
+      contents.on = ['push', 'pull_request'];
     }
-    contents.build.steps = ([] as any[]).concat(
-      [{ script: { name: 'install-dredd', code: INSTALL_DREDD } }],
-      contents.build.steps || [],
-      [{ script: { name: 'dredd', code: RUN_DREDD } }],
-    );
+    if (!contents.jobs) {
+      contents.jobs = {};
+    }
+    contents.jobs.dredd = {
+      'runs-on': 'ubuntu-latest',
+      steps: [
+        { uses: 'actions/checkout@v4' },
+        { uses: 'actions/setup-node@v4', with: { 'node-version': 'lts/*' } },
+        { run: INSTALL_DREDD },
+        { run: RUN_DREDD },
+      ],
+    };
   });
 }
 
@@ -345,12 +356,12 @@ export function detectApiDescription(files: string[]): string {
     return openapi[0];
   }
 
-  return 'apiary.yaml';
+  return 'openapi.yaml';
 }
 
 export function detectCI(files: string[]): string[] {
   const ci: Record<string, string> = {
-    'wercker.yml': 'wercker',
+    '.github': 'githubactions',
     'appveyor.yml': 'appveyor',
     '.travis.yml': 'travisci',
     '.circleci': 'circleci',

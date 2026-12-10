@@ -38,7 +38,7 @@ Sync API
      hooks.log('before each');
    });
 
-   hooks.before("Machines > Machines collection > Get Machines", function (transaction) {
+   hooks.before("/machines > GET > 200 > application/json", function (transaction) {
      hooks.log("before");
    });
 
@@ -46,11 +46,11 @@ Sync API
      hooks.log('before each validation');
    });
 
-   hooks.beforeValidation("Machines > Machines collection > Get Machines", function (transaction) {
+   hooks.beforeValidation("/machines > GET > 200 > application/json", function (transaction) {
      hooks.log("before validation");
    });
 
-   hooks.after("Machines > Machines collection > Get Machines", function (transaction) {
+   hooks.after("/machines > GET > 200 > application/json", function (transaction) {
      hooks.log("after");
    });
 
@@ -71,7 +71,7 @@ When the callback is used in the hook function, callbacks can handle asynchronou
 
    const hooks = require('hooks');
 
-   hooks.before("Machines > Machines collection > Get Machines", async function (transaction) {
+   hooks.before("/machines > GET > 200 > application/json", async function (transaction) {
      transaction.request.headers.Authorization = await getToken();
    });
 
@@ -89,7 +89,7 @@ When the callback is used in the hook function, callbacks can handle asynchronou
      done();
    });
 
-   hooks.before("Machines > Machines collection > Get Machines", function (transaction, done) {
+   hooks.before("/machines > GET > 200 > application/json", function (transaction, done) {
      hooks.log("before");
      done();
    });
@@ -99,12 +99,12 @@ When the callback is used in the hook function, callbacks can handle asynchronou
      done();
    });
 
-   hooks.beforeValidation("Machines > Machines collection > Get Machines", function (transaction, done) {
+   hooks.beforeValidation("/machines > GET > 200 > application/json", function (transaction, done) {
      hooks.log("before validation");
      done();
    });
 
-   hooks.after("Machines > Machines collection > Get Machines", function (transaction, done) {
+   hooks.after("/machines > GET > 200 > application/json", function (transaction, done) {
      hooks.log("after");
      done();
    });
@@ -131,7 +131,7 @@ Any test step can be skipped by setting ``skip`` property of the ``transaction``
 
    var before = require('hooks').before;
 
-   before("Machines > Machines collection > Get Machines", function (transaction) {
+   before("/machines > GET > 200 > application/json", function (transaction) {
      transaction.skip = true;
    });
 
@@ -150,16 +150,16 @@ You may pass data between test steps using the response stash.
 
    var responseStash = {};
 
-   after("Machines > Machines collection > Create Machine", function (transaction) {
+   after("/machines > POST > 201 > application/json", function (transaction) {
 
      // saving HTTP response to the stash
      responseStash[transaction.name] = transaction.real;
    });
 
 
-   before("Machines > Machine > Delete a machine", function (transaction) {
+   before("/machines/{id} > DELETE > 204", function (transaction) {
      //reusing data from previous response here
-     var machineId = JSON.parse(responseStash['Machines > Machines collection > Create Machine'])['id'];
+     var machineId = JSON.parse(responseStash['/machines > POST > 201 > application/json'])['id'];
 
      //replacing id in URL with stashed id from previous response
      var url = transaction.fullPath;
@@ -175,7 +175,7 @@ You can fail any step by setting ``fail`` property on ``transaction`` object to 
 
    var before = require('hooks').before;
 
-   before("Machines > Machines collection > Get Machines", function (transaction) {
+   before("/machines > GET > 200 > application/json", function (transaction) {
      transaction.fail = "Some failing message";
    });
 
@@ -192,7 +192,7 @@ Inside hook files, you can require `Chai <https://www.chaijs.com/>`__ and use it
    var before = hooks.before;
    var assert = require('chai').assert;
 
-   after("Machines > Machines collection > Get Machines", function (transaction) {
+   after("/machines > GET > 200 > application/json", function (transaction) {
      assert.isBelow(transaction.real.body.length, 100);
    });
 
@@ -206,7 +206,7 @@ Modifying Transaction Request Body Prior to Execution
    var hooks = require('hooks');
    var before = hooks.before;
 
-   before("Machines > Machines collection > Get Machines", function (transaction) {
+   before("/machines > GET > 200 > application/json", function (transaction) {
      // parse request body from API description
      var requestBody = JSON.parse(transaction.request.body);
 
@@ -234,7 +234,7 @@ Dependencies:
 
    var before = hooks.before;
 
-   before("Machines > Machines collection > Create Machines", async function (transaction) {
+   before("/machines > POST > 201 > application/json", async function (transaction) {
        const form = new Multipart();
        form.append('title', 'Foo');
        form.append('photo', fs.createReadStream('./bar.jpg'));
@@ -277,6 +277,25 @@ Handling sessions
      if(stash['token'] != undefined){
        transaction.request['headers']['Cookie'] = "id=" + stash['token'];
      };
+   });
+
+.. _passing-custom-data-to-hooks:
+
+Passing Custom Data to Hooks
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Use :option:`--custom` (``-j``) to hand values to your hooks without editing them, such as the name of the environment under test. Each value is a ``key:value`` pair. Hooks read them from ``hooks.configuration.custom``.
+
+.. code-block:: text
+
+   $ dredd openapi.yaml http://127.0.0.1:3000 --hookfiles=./hooks.js -j env:staging
+
+.. code-block:: javascript
+
+   var hooks = require('hooks');
+
+   hooks.beforeAll(function (transactions) {
+     hooks.log('Testing against ' + hooks.configuration.custom.env);
    });
 
 Remove trailing newline character in expected *plain text* bodies

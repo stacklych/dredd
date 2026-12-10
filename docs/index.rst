@@ -41,7 +41,7 @@ Supported Systems
 ~~~~~~~~~~~~~~~~~
 
 -  Linux, macOS, Windows, …
--  `Travis CI`_, `CircleCI`_, `Jenkins`_, `AppVeyor`_, …
+-  `GitHub Actions`_, `CircleCI`_, `Jenkins`_, `Travis CI`_, `AppVeyor`_, …
 
 Contents
 --------
@@ -69,6 +69,5 @@ Useful Links
 Example Applications
 --------------------
 
--  `Express.js <https://github.com/apiaryio/dredd-example>`__
 -  `Laravel & OpenAPI 3 <https://github.com/AndyWendt/laravel-dredd-openapi-v3>`__
 -  `Ruby on Rails <https://gitlab.com/theodorton/dredd-test-rails/>`__

@@ -16,8 +16,7 @@ const R: any = RTyped;
 export const DEFAULT_CONFIG = {
   http: {},
   endpoint: null,
-  // TODO https://github.com/apiaryio/dredd/issues/1345
-  // When the next line is uncommented, "emitter" property will be processed
+  // `emitter` is left out on purpose. When the next line is uncommented, "emitter" property will be processed
   // during "R.mergeDeepX" call, resulting into EventEmitter's instance prototype
   // not being copied. This breaks event emitter.
   // emitter: new EventEmitter(),
@@ -45,7 +44,6 @@ export const DEFAULT_CONFIG = {
 // Flattens given configuration Object, removing nested "options" key.
 // This makes it possible to use nested "options" key without introducing
 // a breaking change to the library's public API.
-// TODO https://github.com/apiaryio/dredd/issues/1344
 function flattenConfig(config: any): any {
   // Rename "root.server" key to "root.endpoint".
   // Necessary to prevent options values collision between:

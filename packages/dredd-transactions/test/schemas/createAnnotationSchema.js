@@ -56,7 +56,7 @@ export default function createAnnotationSchema(options = {}) {
         enum: options.component ? [options.component] : ['parametersValidation', 'uriTemplateExpansion'],
       },
       message: messageSchema,
-      location: { type: 'null' }, // https://github.com/apiaryio/dredd-transactions/issues/275
+      location: { type: 'null' }, // these annotations carry no source position
       name: { type: 'string' },
       origin: createOriginSchema({ filename }),
     },

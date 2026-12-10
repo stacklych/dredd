@@ -13,7 +13,7 @@
 
 This repository is owned and maintained by **Stackly**. It is a maintained fork of [Apiary Dredd](https://github.com/apiaryio/dredd), which was archived upstream on November 8, 2024. The original project remains licensed under MIT; this fork keeps the original license notice and continues development independently at [stacklych/dredd](https://github.com/stacklych/dredd).
 
-The npm package names are currently kept as `dredd` and `dredd-transactions` in source metadata for compatibility with the existing workspace and import paths. New npm publishing should use a distinct scoped package plan before release.
+It is published on npm as [`@stacklych/dredd`](https://www.npmjs.com/package/@stacklych/dredd) and [`@stacklych/dredd-transactions`](https://www.npmjs.com/package/@stacklych/dredd-transactions).
 
 Dredd reads your API description and step by step validates whether your API
 implementation replies with responses as they are described in the

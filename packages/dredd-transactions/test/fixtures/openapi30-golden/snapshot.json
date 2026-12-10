@@ -1381,168 +1381,6 @@
     ],
     "annotations": []
   },
-  "packages/dredd/test/fixtures/apiary.yaml": {
-    "transactions": [
-      {
-        "name": "Machines API > /machines > POST > 202 > application/json",
-        "request": {
-          "method": "POST",
-          "uri": "/machines",
-          "headers": [
-            {
-              "name": "Accept",
-              "value": "application/json"
-            },
-            {
-              "name": "Content-Type",
-              "value": "application/json"
-            }
-          ],
-          "body": "{\"type\":\"bulldozer\",\"name\":\"willy\"}"
-        },
-        "response": {
-          "status": "202",
-          "headers": [
-            {
-              "name": "Content-Type",
-              "value": "application/json"
-            }
-          ],
-          "body": "{\"mesage\":\"Accepted\"}"
-        },
-        "origin": {
-          "filename": "apiDescription.yaml",
-          "apiName": "Machines API",
-          "resourceGroupName": "",
-          "resourceName": "/machines",
-          "actionName": "POST",
-          "exampleName": "202 > application/json"
-        }
-      },
-      {
-        "name": "Machines API > /machines > GET > 200 > application/json",
-        "request": {
-          "method": "GET",
-          "uri": "/machines",
-          "headers": [
-            {
-              "name": "Accept",
-              "value": "application/json"
-            }
-          ],
-          "body": ""
-        },
-        "response": {
-          "status": "200",
-          "headers": [
-            {
-              "name": "Content-Type",
-              "value": "application/json"
-            }
-          ],
-          "body": "[{\"_id\":\"52341870ed55224b15ff07ef\",\"type\":\"bulldozer\",\"name\":\"willy\"}]"
-        },
-        "origin": {
-          "filename": "apiDescription.yaml",
-          "apiName": "Machines API",
-          "resourceGroupName": "",
-          "resourceName": "/machines",
-          "actionName": "GET",
-          "exampleName": "200 > application/json"
-        }
-      },
-      {
-        "name": "Machines API > /machines/{name} > PUT > 200 > application/json",
-        "request": {
-          "method": "PUT",
-          "uri": "/machines/willy",
-          "headers": [
-            {
-              "name": "Accept",
-              "value": "application/json"
-            },
-            {
-              "name": "Content-Type",
-              "value": "application/json"
-            }
-          ],
-          "body": "{\"name\":\"waldo\"}"
-        },
-        "response": {
-          "status": "200",
-          "headers": [
-            {
-              "name": "Content-Type",
-              "value": "application/json"
-            }
-          ],
-          "body": "{\"type\":\"bulldozer\",\"name\":\"waldo\",\"_id\":\"5229c6e8e4b0bd7dbb07e29c\"}"
-        },
-        "origin": {
-          "filename": "apiDescription.yaml",
-          "apiName": "Machines API",
-          "resourceGroupName": "",
-          "resourceName": "/machines/{name}",
-          "actionName": "PUT",
-          "exampleName": "200 > application/json"
-        }
-      },
-      {
-        "name": "Machines API > /machines/{name} > GET > 200 > text/plain",
-        "request": {
-          "method": "GET",
-          "uri": "/machines/waldo",
-          "headers": [
-            {
-              "name": "Accept",
-              "value": "text/plain"
-            }
-          ],
-          "body": ""
-        },
-        "response": {
-          "status": "200",
-          "headers": [
-            {
-              "name": "Content-Type",
-              "value": "text/plain"
-            }
-          ],
-          "body": "{\n  \"type\": \"bulldozer\",\n  \"name\": \"waldo\",\n  \"_id\": \"5229c6e8e4b0bd7dbb07e29c\"\n}"
-        },
-        "origin": {
-          "filename": "apiDescription.yaml",
-          "apiName": "Machines API",
-          "resourceGroupName": "",
-          "resourceName": "/machines/{name}",
-          "actionName": "GET",
-          "exampleName": "200 > text/plain"
-        }
-      },
-      {
-        "name": "Machines API > /machines/{name} > DELETE > 204",
-        "request": {
-          "method": "DELETE",
-          "uri": "/machines/waldo",
-          "headers": [],
-          "body": ""
-        },
-        "response": {
-          "status": "204",
-          "headers": []
-        },
-        "origin": {
-          "filename": "apiDescription.yaml",
-          "apiName": "Machines API",
-          "resourceGroupName": "",
-          "resourceName": "/machines/{name}",
-          "actionName": "DELETE",
-          "exampleName": "204"
-        }
-      }
-    ],
-    "annotations": []
-  },
   "packages/dredd/test/fixtures/blog/apidesc.openapi3.yaml": {
     "transactions": [
       {
@@ -1754,6 +1592,168 @@
           "resourceName": "/name",
           "actionName": "GET",
           "exampleName": "200 > text/plain; charset=utf-8"
+        }
+      }
+    ],
+    "annotations": []
+  },
+  "packages/dredd/test/fixtures/openapi.yaml": {
+    "transactions": [
+      {
+        "name": "Machines API > /machines > POST > 202 > application/json",
+        "request": {
+          "method": "POST",
+          "uri": "/machines",
+          "headers": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\"type\":\"bulldozer\",\"name\":\"willy\"}"
+        },
+        "response": {
+          "status": "202",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\"mesage\":\"Accepted\"}"
+        },
+        "origin": {
+          "filename": "apiDescription.yaml",
+          "apiName": "Machines API",
+          "resourceGroupName": "",
+          "resourceName": "/machines",
+          "actionName": "POST",
+          "exampleName": "202 > application/json"
+        }
+      },
+      {
+        "name": "Machines API > /machines > GET > 200 > application/json",
+        "request": {
+          "method": "GET",
+          "uri": "/machines",
+          "headers": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ],
+          "body": ""
+        },
+        "response": {
+          "status": "200",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "[{\"_id\":\"52341870ed55224b15ff07ef\",\"type\":\"bulldozer\",\"name\":\"willy\"}]"
+        },
+        "origin": {
+          "filename": "apiDescription.yaml",
+          "apiName": "Machines API",
+          "resourceGroupName": "",
+          "resourceName": "/machines",
+          "actionName": "GET",
+          "exampleName": "200 > application/json"
+        }
+      },
+      {
+        "name": "Machines API > /machines/{name} > PUT > 200 > application/json",
+        "request": {
+          "method": "PUT",
+          "uri": "/machines/willy",
+          "headers": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\"name\":\"waldo\"}"
+        },
+        "response": {
+          "status": "200",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\"type\":\"bulldozer\",\"name\":\"waldo\",\"_id\":\"5229c6e8e4b0bd7dbb07e29c\"}"
+        },
+        "origin": {
+          "filename": "apiDescription.yaml",
+          "apiName": "Machines API",
+          "resourceGroupName": "",
+          "resourceName": "/machines/{name}",
+          "actionName": "PUT",
+          "exampleName": "200 > application/json"
+        }
+      },
+      {
+        "name": "Machines API > /machines/{name} > GET > 200 > text/plain",
+        "request": {
+          "method": "GET",
+          "uri": "/machines/waldo",
+          "headers": [
+            {
+              "name": "Accept",
+              "value": "text/plain"
+            }
+          ],
+          "body": ""
+        },
+        "response": {
+          "status": "200",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/plain"
+            }
+          ],
+          "body": "{\n  \"type\": \"bulldozer\",\n  \"name\": \"waldo\",\n  \"_id\": \"5229c6e8e4b0bd7dbb07e29c\"\n}"
+        },
+        "origin": {
+          "filename": "apiDescription.yaml",
+          "apiName": "Machines API",
+          "resourceGroupName": "",
+          "resourceName": "/machines/{name}",
+          "actionName": "GET",
+          "exampleName": "200 > text/plain"
+        }
+      },
+      {
+        "name": "Machines API > /machines/{name} > DELETE > 204",
+        "request": {
+          "method": "DELETE",
+          "uri": "/machines/waldo",
+          "headers": [],
+          "body": ""
+        },
+        "response": {
+          "status": "204",
+          "headers": []
+        },
+        "origin": {
+          "filename": "apiDescription.yaml",
+          "apiName": "Machines API",
+          "resourceGroupName": "",
+          "resourceName": "/machines/{name}",
+          "actionName": "DELETE",
+          "exampleName": "204"
         }
       }
     ],

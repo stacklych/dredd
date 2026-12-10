@@ -14,7 +14,6 @@ function applyLoggingOptions(config: any): void {
     reporterOutputLogger.transports.console.colorize = false;
   }
 
-  // TODO https://github.com/apiaryio/dredd/issues/1346
   if (config.loglevel) {
     const loglevel = config.loglevel.toLowerCase();
     if (loglevel === 'silent') {

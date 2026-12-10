@@ -154,7 +154,7 @@ describe('CLI', () => {
         );
 
         const args = [
-          './test/fixtures/apiary.yaml',
+          './test/fixtures/openapi.yaml',
           `http://127.0.0.1:${DEFAULT_SERVER_PORT}`,
           '-s',
         ];

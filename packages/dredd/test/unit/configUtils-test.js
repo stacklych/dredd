@@ -81,11 +81,22 @@ describe('configUtils', () => {
       assert.property(yamlStub.load(args[1]), 'endpoint');
     });
 
-    it('should add blueprint key', () => {
+    it('should write the API description under the path key', () => {
       configUtils.save(argv);
       const call = fsStub.writeFileSync.getCall(0);
-      const { args } = call;
-      assert.property(yamlStub.load(args[1]), 'blueprint');
+      const saved = yamlStub.load(call.args[1]);
+      assert.deepEqual(saved.path, ['blueprint']);
+      assert.notProperty(saved, 'blueprint');
+    });
+
+    it('should keep extra paths after the API description, once each', () => {
+      argv.path = ['blueprint', 'more.yaml'];
+      configUtils.save(argv);
+      const call = fsStub.writeFileSync.getCall(0);
+      assert.deepEqual(yamlStub.load(call.args[1]).path, [
+        'blueprint',
+        'more.yaml',
+      ]);
     });
 
     it('should remove aliases', () => {

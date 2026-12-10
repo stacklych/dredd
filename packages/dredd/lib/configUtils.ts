@@ -9,7 +9,12 @@ export function save(argsOrigin: Record<string, any>, path?: string): void {
 
   const args = clone(argsOrigin);
 
-  args.blueprint = args._[0];
+  // Write the documented `path` key (not the legacy `blueprint` key); the
+  // first entry is the positional API description.
+  const extraPaths: unknown[] = args.path == null ? [] : [].concat(args.path);
+  args.path = [args._[0], ...extraPaths].filter(
+    (item, index, all) => item != null && all.indexOf(item) === index,
+  );
   args.endpoint = args._[1];
 
   Object.keys(args).forEach((key) => {
@@ -32,8 +37,9 @@ export function load(path?: string): Record<string, any> {
   const yamlData = fs.readFileSync(path, 'utf8');
   const data = yaml.load(yamlData) as Record<string, any>;
 
-  // The documented key is `path`; `blueprint` is what `save()` writes. Accept
-  // either, and keep `path` an array so the CLI never globs `undefined`.
+  // The documented key is `path`; files saved by Dredd 0.6 and older use
+  // `blueprint`. Accept either, and keep `path` an array so the CLI never
+  // globs `undefined`.
   data.path = data.path == null ? [] : [].concat(data.path);
   data._ = [data.blueprint || data.path[0], data.endpoint];
 

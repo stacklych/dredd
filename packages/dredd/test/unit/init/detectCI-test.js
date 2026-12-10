@@ -14,12 +14,15 @@ describe('init._detectCI()', () => {
   it('detects Travis CI', () =>
     assert.deepEqual(detectCI(['README', '.travis.yml']), ['travisci']));
 
-  it('detects Wercker', () =>
-    assert.deepEqual(detectCI(['README', 'wercker.yml']), ['wercker']));
+  it('detects GitHub Actions', () =>
+    assert.deepEqual(detectCI(['README', '.github']), ['githubactions']));
+
+  it('ignores the retired Wercker config', () =>
+    assert.deepEqual(detectCI(['README', 'wercker.yml']), []));
 
   it('detects multiple CIs', () =>
-    assert.deepEqual(detectCI(['README', 'wercker.yml', '.circleci']), [
-      'wercker',
+    assert.deepEqual(detectCI(['README', '.github', '.circleci']), [
+      'githubactions',
       'circleci',
     ]));
 });

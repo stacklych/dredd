@@ -106,7 +106,7 @@ Because of the difference in parts 2 and 3, changing a document's ``openapi`` ve
 When two transactions would get the same name, the first one keeps it and the others get extra parts: ``request <media type>`` when their request ``Content-Type`` differs, ``default`` when they come from a ``default`` response, and ``#2``, ``#3``, … if the name is still not unique. For example, a ``POST`` with ``application/json`` and ``application/xml`` request bodies produces ``API > /articles > POST > 201 > application/json`` and ``API > /articles > POST > 201 > application/json > request application/xml``.
 
 .. note::
-   The transaction names and the :option:`--names` workflow mostly do their job, but with `many documented flaws <https://github.com/apiaryio/dredd/labels/Epic%3A%20Transaction%20Names>`__. A successor to transaction names is being designed in :ghissue:`#227`
+   Transaction names are built from the document itself, so renaming a path, a summary or a media type also renames the transaction. After editing the document, check hooks keyed by name with :option:`--names`.
 
 
 .. _types-of-hooks:

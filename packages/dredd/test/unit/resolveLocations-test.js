@@ -17,13 +17,13 @@ describe('resolveLocations()', () => {
     it('resolves them into absolute paths', () => {
       const locations = resolveLocations(workingDirectory, [
         './multifile/*.yaml',
-        './apiary.yaml',
+        './openapi.yaml',
       ]);
       assert.deepEqual(locations, [
         path.join(workingDirectory, '/multifile/greeting.yaml'),
         path.join(workingDirectory, '/multifile/message.yaml'),
         path.join(workingDirectory, '/multifile/name.yaml'),
-        path.join(workingDirectory, 'apiary.yaml'),
+        path.join(workingDirectory, 'openapi.yaml'),
       ]);
     });
   });
@@ -40,11 +40,11 @@ describe('resolveLocations()', () => {
     it('recognizes they are URLs', () => {
       const locations = resolveLocations(workingDirectory, [
         'http://example.com/foo.yaml',
-        './apiary.yaml',
+        './openapi.yaml',
       ]);
       assert.deepEqual(locations, [
         'http://example.com/foo.yaml',
-        path.join(workingDirectory, 'apiary.yaml'),
+        path.join(workingDirectory, 'openapi.yaml'),
       ]);
     });
   });
@@ -53,11 +53,11 @@ describe('resolveLocations()', () => {
     it('recognizes they are URLs', () => {
       const locations = resolveLocations(workingDirectory, [
         'https://example.com/foo.yaml',
-        './apiary.yaml',
+        './openapi.yaml',
       ]);
       assert.deepEqual(locations, [
         'https://example.com/foo.yaml',
-        path.join(workingDirectory, 'apiary.yaml'),
+        path.join(workingDirectory, 'openapi.yaml'),
       ]);
     });
   });
@@ -65,13 +65,13 @@ describe('resolveLocations()', () => {
   describe('when given duplicate locations', () => {
     it('returns only the distinct ones', () => {
       const locations = resolveLocations(workingDirectory, [
-        './apiary.yaml',
+        './openapi.yaml',
         'http://example.com/foo.yaml',
         'http://example.com/foo.yaml',
-        './apiar*.yaml',
+        './openap?.yaml',
       ]);
       assert.deepEqual(locations, [
-        path.join(workingDirectory, 'apiary.yaml'),
+        path.join(workingDirectory, 'openapi.yaml'),
         'http://example.com/foo.yaml',
       ]);
     });
@@ -80,13 +80,13 @@ describe('resolveLocations()', () => {
   describe('when given various locations', () => {
     it('keeps their original order', () => {
       const locations = resolveLocations(workingDirectory, [
-        './apiar*.yaml',
+        './openap?.yaml',
         'https://example.com/foo.yaml',
         './multifile/*.yaml',
         'http://example.com/bar.yaml',
       ]);
       assert.deepEqual(locations, [
-        path.join(workingDirectory, 'apiary.yaml'),
+        path.join(workingDirectory, 'openapi.yaml'),
         'https://example.com/foo.yaml',
         path.join(workingDirectory, '/multifile/greeting.yaml'),
         path.join(workingDirectory, '/multifile/message.yaml'),

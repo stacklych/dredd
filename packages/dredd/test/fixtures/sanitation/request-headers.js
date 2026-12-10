@@ -2,8 +2,8 @@ const caseless = require('caseless');
 const hooks = require('hooks');
 
 // The OpenAPI 3 parser does not emit an 'Authorization' request header
-// parameter, so inject the sensitive header here to mirror the original
-// API Blueprint fixture and exercise the redaction in the 'after' hook.
+// parameter, so inject the sensitive header here and exercise the
+// redaction in the 'after' hook.
 hooks.before(
   '/resource > PUT > 200 > application/json; charset=utf-8',
   (transaction, done) => {

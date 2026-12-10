@@ -227,7 +227,7 @@ class TransactionRunner {
   hookStash: any;
   error: any;
   // Set by `config()` and across the run; loosely typed runtime members.
-  multiBlueprint?: boolean;
+  multipleApiDescriptions?: boolean;
   parsedUrl: any;
   // Attached to the runner by addHooks (external mutation).
   hooks: any;
@@ -243,7 +243,8 @@ class TransactionRunner {
 
   config(config: any) {
     this.configuration = config;
-    this.multiBlueprint = this.configuration.apiDescriptions.length > 1;
+    this.multipleApiDescriptions =
+      this.configuration.apiDescriptions.length > 1;
   }
 
   run(transactions: any[], callback: (error?: any) => void) {
@@ -565,9 +566,9 @@ class TransactionRunner {
       expected.bodySchema = response.schema;
     }
 
-    // Backward compatible transaction name hack. Transaction names will be
-    // replaced by Canonical Transaction Paths: https://github.com/apiaryio/dredd/issues/227
-    if (!this.multiBlueprint) {
+    // With a single API description, drop the API name prefix from
+    // transaction names, so hooks can use the shorter name.
+    if (!this.multipleApiDescriptions) {
       transaction.name = transaction.name.replace(
         `${transaction.origin.apiName} > `,
         '',
