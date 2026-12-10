@@ -40,3 +40,38 @@ jobs:
     - run: yarn lint
     - run: yarn prettify:check
     - run: yarn test
+
+  # The README promises Windows support: prove the unit and integration
+  # suites there too. Lint and formatting are platform-independent and stay
+  # on the Linux job.
+  test-windows:
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
+
+    runs-on: windows-latest
+
+    steps:
+    - uses: actions/checkout@v4
+    - name: Use Node.js 22.x
+      uses: actions/setup-node@v4
+      with:
+        node-version: 22.x
+    - run: yarn install --frozen-lockfile
+    - run: yarn build
+    - run: yarn test
+
+  # Line coverage must not drop below the floor set in each package's
+  # .c8rc.json (measured 2026-12-10: dredd 75%, dredd-transactions 95%).
+  coverage:
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
+
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+    - name: Use Node.js 22.x
+      uses: actions/setup-node@v4
+      with:
+        node-version: 22.x
+    - run: yarn install --frozen-lockfile
+    - run: yarn build
+    - run: yarn test:coverage
