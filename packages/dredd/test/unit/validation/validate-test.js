@@ -214,6 +214,54 @@ describe('in-house validator', () => {
     });
   });
 
+  // #185: a broken expectation fails the body field instead of throwing.
+  describe('body with a broken expectation', () => {
+    it('fails on an expected JSON body that does not parse', () => {
+      const result = validateBody(
+        { headers: J, body: 'not json' },
+        { headers: J, body: '{}' },
+      );
+      assert.isFalse(result.valid);
+      assert.match(
+        messages(result)[0],
+        /^Can't validate: expected body is not a parseable JSON:/,
+      );
+    });
+
+    it('fails on a body schema string that does not parse', () => {
+      const result = validateBody(
+        { headers: J, bodySchema: '{oops' },
+        { headers: J, body: '{}' },
+      );
+      assert.isFalse(result.valid);
+      assert.match(
+        messages(result)[0],
+        /^Can't validate: expected body schema is not a parseable JSON:/,
+      );
+    });
+
+    it('fails on a schema with an unresolvable $ref', () => {
+      const result = validateBody(
+        { headers: J, bodySchema: { $ref: '#/definitions/missing' } },
+        { headers: J, body: '{}' },
+      );
+      assert.isFalse(result.valid);
+      assert.match(
+        messages(result)[0],
+        /^Can't validate: expected body schema is not a valid JSON Schema:/,
+      );
+    });
+
+    it('fails on a schema with an invalid keyword value', () => {
+      const result = validateBody(
+        { headers: J, bodySchema: { type: 12 } },
+        { headers: J, body: '{}' },
+      );
+      assert.isFalse(result.valid);
+      assert.lengthOf(messages(result), 1);
+    });
+  });
+
   describe('validate() top-level verdict', () => {
     it('is the conjunction of every validated field', () => {
       assert.isTrue(

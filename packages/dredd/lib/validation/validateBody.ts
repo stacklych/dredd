@@ -47,6 +47,16 @@ function isJsonMediaType(mediaType: string): boolean {
 
 // Validates a JSON body against a structure-only schema generated from the
 // expected example, formatting errors in gavel's style.
+// A body result that could not be validated because of the expectation itself
+// (a broken expected body or schema), reported as a failed `body` field
+// rather than thrown, so the transaction fails instead of erroring.
+function cannotValidate(
+  values: FieldValidationResult['values'],
+  message: string,
+): FieldValidationResult {
+  return { valid: false, kind: null, values, errors: [{ message }] };
+}
+
 function validateJsonBody(
   expectedBody: string,
   realBody: string,
@@ -71,7 +81,19 @@ function validateJsonBody(
     };
   }
 
-  const schema = generateSchemaFromExample(JSON.parse(expectedBody));
+  let expected: unknown;
+  try {
+    expected = JSON.parse(expectedBody);
+  } catch (e) {
+    return cannotValidate(
+      values,
+      `Can't validate: expected body is not a parseable JSON:\n${
+        (e as Error).message
+      }`,
+    );
+  }
+
+  const schema = generateSchemaFromExample(expected);
   const ajv = new Ajv({ allErrors: true, strict: false, verbose: true });
   const validate = ajv.compile(schema);
   validate(actual);
@@ -107,11 +129,31 @@ function validateAgainstSchema(
     };
   }
 
-  const schema =
-    typeof bodySchema === 'string' ? JSON.parse(bodySchema) : bodySchema;
+  let schema: object | boolean;
+  try {
+    schema =
+      typeof bodySchema === 'string' ? JSON.parse(bodySchema) : bodySchema;
+  } catch (e) {
+    return cannotValidate(
+      values,
+      `Can't validate: expected body schema is not a parseable JSON:\n${
+        (e as Error).message
+      }`,
+    );
+  }
   const ajv = new Ajv({ allErrors: true, strict: false, verbose: true });
   (addFormats.default || addFormats)(ajv);
-  const validate = ajv.compile(schema);
+  let validate;
+  try {
+    validate = ajv.compile(schema);
+  } catch (e) {
+    return cannotValidate(
+      values,
+      `Can't validate: expected body schema is not a valid JSON Schema:\n${
+        (e as Error).message
+      }`,
+    );
+  }
   validate(actual);
 
   const errors = (validate.errors || []).map(formatGavelSchemaError);
