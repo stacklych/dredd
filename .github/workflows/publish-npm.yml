@@ -42,7 +42,13 @@ jobs:
           node-version: '22.x'
           registry-url: 'https://registry.npmjs.org'
 
+      # setup-node v7 no longer exports a placeholder NODE_AUTH_TOKEN, and the
+      # .npmrc it writes references ${NODE_AUTH_TOKEN}: yarn v1 then fails with
+      # "Failed to replace env in config". Give the install step the old
+      # placeholder; the real token is set only on the publish steps.
       - run: yarn install --frozen-lockfile
+        env:
+          NODE_AUTH_TOKEN: XXXXX-XXXXX-XXXXX-XXXXX
 
       - name: Publish @stacklych/dredd-transactions
         run: npm publish
