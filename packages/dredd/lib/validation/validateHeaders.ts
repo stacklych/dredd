@@ -10,6 +10,45 @@ import {
 // `location` or `etag` passes. These are the content-negotiation headers.
 const VALUE_ENFORCED_HEADERS = new Set(['content-type', 'accept']);
 
+interface MediaType {
+  essence: string;
+  parameters: Record<string, string>;
+}
+
+// Splits a media type such as `application/json; charset="UTF-8"` into its
+// lower-cased `type/subtype` and its parameters (names lower-cased, quotes
+// removed). Parameter values are compared case-insensitively, as RFC 9110
+// requires for `charset` and most registered parameters.
+function parseMediaType(value: string): MediaType {
+  const [essence, ...parts] = `${value}`.split(';');
+  const parameters: Record<string, string> = {};
+  parts.forEach((part) => {
+    const index = part.indexOf('=');
+    if (index === -1) {
+      return;
+    }
+    const name = part.slice(0, index).trim().toLowerCase();
+    const raw = part.slice(index + 1).trim();
+    parameters[name] = raw.replace(/^"(.*)"$/, '$1').toLowerCase();
+  });
+  return { essence: essence.trim().toLowerCase(), parameters };
+}
+
+// A real media type matches the expected one when `type/subtype` is the same
+// and it carries every parameter the description names, with the same value.
+// Parameters the description does not name (typically `charset=utf-8`, which
+// Express and Fastify add by default) are allowed.
+function mediaTypeMatches(expectedValue: string, actualValue: string): boolean {
+  const expected = parseMediaType(expectedValue);
+  const actual = parseMediaType(actualValue);
+  if (expected.essence !== actual.essence) {
+    return false;
+  }
+  return Object.keys(expected.parameters).every(
+    (name) => actual.parameters[name] === expected.parameters[name],
+  );
+}
+
 function lowerKeyMap(
   headers: Record<string, string> = {},
 ): Record<string, string> {
@@ -24,9 +63,10 @@ function lowerKeyMap(
 //
 //   - header keys are matched case-insensitively;
 //   - every expected header must be present (else "Missing required property");
-//   - for `content-type`/`accept`, the value must match case-insensitively
-//     (else "No enum match for: \"<actual>\""); parameters such as `charset`
-//     are part of the value and must match exactly;
+//   - for `content-type`/`accept`, the media type must match (else "No enum
+//     match for: \"<actual>\""): same type/subtype, case-insensitively, and
+//     every parameter the description names; extra real parameters such as
+//     `charset` are allowed (gavel required an exact match here);
 //   - extra real headers are allowed.
 export default function validateHeaders(
   expected: ExpectedResponse,
@@ -51,7 +91,7 @@ export default function validateHeaders(
     if (VALUE_ENFORCED_HEADERS.has(key)) {
       const actualValue = realByLowerKey[key];
       const expectedValue = expectedHeaders[rawKey];
-      if (`${actualValue}`.toLowerCase() !== `${expectedValue}`.toLowerCase()) {
+      if (!mediaTypeMatches(expectedValue, actualValue)) {
         errors.push({
           message: `At '/${key}' No enum match for: "${actualValue}"`,
           location,
