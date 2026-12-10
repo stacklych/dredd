@@ -72,7 +72,7 @@
     "@types/ramda": "0.32.0",
     "body-parser": "^2",
     "chai": "6.2.2",
-    "coffeescript": "2.7.0",
+    "coffeescript": "2.7.1",
     "eslint": "^10",
     "eslint-config-prettier": "10.1.8",
     "esmock": "2.7.6",
