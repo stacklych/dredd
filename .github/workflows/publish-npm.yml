@@ -4,6 +4,12 @@ on:
   push:
     tags:
       - 'v*'
+  # Re-publish an existing tag (e.g. after a failed publish) without moving it.
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing tag to publish, e.g. v0.7.0'
+        required: true
 
 # Least privilege for GITHUB_TOKEN; jobs that need more declare it.
 permissions:
@@ -16,6 +22,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
 
       - name: Use Node.js
         uses: actions/setup-node@v7
@@ -35,14 +43,25 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
 
+      # Install before the registry is configured: setup-node's registry-url
+      # writes an .npmrc that references ${NODE_AUTH_TOKEN}, which Yarn 1
+      # refuses to load when the variable is unset. Installing first also
+      # keeps the publish token away from dependency install scripts.
       - name: Use Node.js
         uses: actions/setup-node@v7
         with:
           node-version: '22.x'
-          registry-url: 'https://registry.npmjs.org'
 
       - run: yarn install --frozen-lockfile
+
+      - name: Configure npm registry
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22.x'
+          registry-url: 'https://registry.npmjs.org'
 
       - name: Publish @stacklych/dredd-transactions
         run: npm publish
