@@ -24,9 +24,22 @@ continues independently at [stacklych/dredd](https://github.com/stacklych/dredd)
 Dredd supports **OpenAPI 3.0, 3.1, and 3.2 only**. API Blueprint and OpenAPI 2
 (Swagger) are not supported — convert older descriptions to OpenAPI 3 first.
 
+## What Dredd checks
+
+- One test per documented response and media type. By default only **2xx
+  responses** are tested; error responses (4xx/5xx) are skipped, because the
+  request that succeeds cannot also fail. Turn one on with
+  `transaction.skip = false` in a hook, or name it in `--only`.
+- Status code, required response headers, and the body against its schema or
+  example.
+- `Content-Type` must have the documented media type. Parameters the
+  description does not name, such as the `charset=utf-8` that Express and
+  Fastify add, are accepted.
+
 ## Requirements
 
 - Node.js **>= 22.22.2**
+- Tested on Linux, macOS and Windows
 
 ## Installation
 
@@ -63,6 +76,16 @@ reporters, configuration, and CI usage.
 
 Dredd supports [hooks](https://stacklych.github.io/dredd/) — glue code for test
 setup and teardown — written in JavaScript, available out of the box.
+
+## Upgrading to 0.7.0
+
+- Responses other than 2xx are now skipped by default (see above). If you
+  relied on them being tested, set `transaction.skip = false` in a hook.
+- `dredd init` now offers GitHub Actions; the Wercker option is gone.
+- `dredd.yml` files are saved with the documented `path` key. Files with the
+  old `blueprint` key still load.
+- Library users of `@stacklych/dredd-transactions`: `parse()` now returns a
+  plain object instead of API Elements (see its README).
 
 ## ESM only
 
