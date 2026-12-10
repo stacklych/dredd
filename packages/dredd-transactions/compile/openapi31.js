@@ -471,6 +471,10 @@ function compileParameters(document, pathTemplate, parameters, annotations, opti
       const serialized = serializeQuerystringParameter(document, resolvedParameter);
       if (serialized) {
         query.push(serialized);
+      } else if (resolvedParameter.required) {
+        // Like every other required parameter, a missing value is an error
+        // rather than a silently dropped query string (#186).
+        fail(`Required query string parameter '${resolvedParameter.name}' has no example or schema to build a value from.`);
       }
       return;
     }
