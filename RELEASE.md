@@ -41,58 +41,65 @@ Verify against the code, not from memory:
 
 ## Cutting a release
 
+The version-bump pull request is the release: merging it publishes.
+
 1. Branch from an up-to-date `main`.
 2. Set `version` in **both** `packages/*/package.json`, and update the
    `@stacklych/dredd-transactions` range in `packages/dredd/package.json`.
 3. Run `yarn install` so `yarn.lock` reflects the new versions.
-4. Verify locally: `yarn build`, `yarn lint`, `yarn prettify:check`,
+4. Write the release notes in `.github/release-notes/v<version>.md`. **GitHub
+   Releases are the release notes of record**: there is no changelog file. If
+   the file is missing, GitHub generates notes from the merged pull requests.
+5. Verify locally: `yarn build`, `yarn lint`, `yarn prettify:check`,
    `yarn test`, `yarn test:smoke`, `yarn test:coverage`. The smoke driver packs
    both packages and installs the tarballs together, so the not-yet-published
    internal range resolves locally instead of 404ing against the registry.
-5. Open a pull request and let CI go green before merging. Squash-merge with a
-   lowercase subject — commitlint re-lints the squash subject on the push to
-   `main`, and a capitalised one fails there after the merge has landed.
-6. Confirm `main` is green after the merge, before tagging.
+6. Open a pull request and let CI go green. Squash-merge with a lowercase
+   subject: commitlint re-lints the squash subject on the push to `main`.
 
-The release commit itself is small: two files, three lines.
+## What the merge does
 
-## Tagging and publishing
+The `release` workflow runs on every push to `main` that changes
+`packages/dredd/package.json`. If `v<version>` is not tagged yet, it:
 
-```bash
-git checkout main
-git pull
-git tag -a v<version> -m 'v<version>'
-git push origin v<version>
-```
+- checks that both packages carry the same version (they are released in
+  lockstep: `publish-npm` publishes both, and republishing an unchanged
+  version fails);
+- creates the tag `v<version>` on the merge commit and the GitHub Release with
+  the notes file;
+- starts `publish-npm` and `publish-docker` for the tag. A tag created by the
+  workflow's own token does not trigger other workflows, so it starts them
+  with `workflow_dispatch`.
 
-Pushing the tag is the publish. It triggers:
+**`publish-npm`**: a `verify` job (`install`, `build`, `lint`, `test` on
+Node 22.x) gates the `publish` job, which publishes `dredd-transactions` then
+`dredd`. It uses npm trusted publishing (OIDC, with a provenance attestation)
+once each package lists `stacklych/dredd`, workflow `publish-npm.yml`, as a
+trusted publisher on npmjs.com. Until then npm falls back to the `NPM_TOKEN`
+secret.
 
-- **`publish-npm`** — a `verify` job (`install`, `build`, `lint`, `test` on
-  Node 22.x) gates the `publish` job, which publishes `dredd-transactions`
-  then `dredd`. Both are published public via `publishConfig.access`.
-  Note there is currently **no npm provenance attestation**: that would need
-  `id-token: write` permission and `npm publish --provenance`, neither of which
-  the workflow sets. Published packages carry only the standard npm registry
-  signature.
-- **`publish-docker`** — builds `linux/amd64` and `linux/arm64` on native
-  runners, smoke-tests each architecture, pushes by digest, then assembles a
-  multi-arch manifest tagged `<version>`, `<major>.<minor>`, and `latest`.
+**`publish-docker`**: builds `linux/amd64` and `linux/arm64` on native
+runners, smoke-tests each architecture, pushes by digest, then assembles a
+multi-arch manifest tagged `<version>`, `<major>.<minor>`, and `latest`.
+
+Pushing a `v*` tag by hand still triggers both publish workflows. Both can also
+be started by hand for an existing tag (Actions, Run workflow, `tag`), for
+example to retry a failed publish without moving the tag.
 
 Publishing is effectively irreversible: npm's unpublish window is 72 hours, and
 a version number can never be reused.
 
 ## After publishing
 
-1. Create the GitHub Release against the tag (`gh release create v<version>
-   --verify-tag`). **GitHub Releases are the release notes of record** — there
-   is no changelog file, so this is the only place a release is described.
-2. Verify, rather than assuming the workflows did what they claim:
-   - `npm view @stacklych/dredd version` and the same for
-     `@stacklych/dredd-transactions`
-   - the published README carries the current content
-     (`npm view @stacklych/dredd@<version> readme`)
-   - Docker Hub shows `<version>`, `<major>.<minor>`, and `latest`, each with
-     both architectures
+Verify, rather than assuming the workflows did what they claim:
+
+- `npm view @stacklych/dredd version` and the same for
+  `@stacklych/dredd-transactions`
+- the published README carries the current content
+  (`npm view @stacklych/dredd@<version> readme`)
+- Docker Hub shows `<version>`, `<major>.<minor>`, and `latest`, each with
+  both architectures
+- the GitHub Release exists and is marked Latest
 
 ## Not covered by the release workflows
 
@@ -106,4 +113,4 @@ a version number can never be reused.
 - **Release notes.** There is no changelog file. `CHANGELOG.md` was removed
   after v0.5.0: it had not been maintained since the 0.1.0 baseline and still
   described that baseline as `Unreleased`, so it misinformed anyone who read
-  it. Write the notes in the GitHub Release instead, as step 1 above.
+  it. Release notes live in `.github/release-notes/` and the GitHub Release.

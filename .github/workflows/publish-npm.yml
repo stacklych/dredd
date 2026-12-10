@@ -40,6 +40,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      id-token: write # npm trusted publishing (OIDC) and provenance
 
     steps:
       - uses: actions/checkout@v4
@@ -62,6 +63,11 @@ jobs:
         with:
           node-version: '22.x'
           registry-url: 'https://registry.npmjs.org'
+
+      # Trusted publishing needs npm 11.5.1 or later. npm tries OIDC first and
+      # falls back to NODE_AUTH_TOKEN while the npm side is not configured.
+      - name: Update npm
+        run: npm install -g npm@^11.5.1
 
       - name: Publish @stacklych/dredd-transactions
         run: npm publish
