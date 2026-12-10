@@ -893,6 +893,46 @@ paths:
       assert.equal(compileResult.transactions[0].request.uri, '/s?a=1&b=2');
     });
 
+    it('reports a required `in: querystring` parameter with no value as an error (#186)', () => {
+      const compileResult = compileOpenAPI31(`
+openapi: 3.2.0
+info: { title: T, version: '1.0' }
+paths:
+  /q:
+    get:
+      parameters:
+        - name: filter
+          in: querystring
+          required: true
+          content:
+            application/x-www-form-urlencoded: {}
+      responses:
+        '200': { description: ok }
+`);
+      const errors = compileResult.annotations.filter((a) => a.type === 'error');
+      assert.lengthOf(errors, 1);
+      assert.include(errors[0].message, "Required query string parameter 'filter'");
+    });
+
+    it('drops an optional `in: querystring` parameter with no value silently', () => {
+      const compileResult = compileOpenAPI31(`
+openapi: 3.2.0
+info: { title: T, version: '1.0' }
+paths:
+  /q:
+    get:
+      parameters:
+        - name: filter
+          in: querystring
+          content:
+            application/x-www-form-urlencoded: {}
+      responses:
+        '200': { description: ok }
+`);
+      assert.lengthOf(compileResult.annotations, 0);
+      assert.equal(compileResult.transactions[0].request.uri, '/q');
+    });
+
     it('uses an example serializedValue verbatim for a response body', () => {
       const compileResult = compileOpenAPI31(`
 openapi: 3.2.0

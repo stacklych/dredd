@@ -1454,6 +1454,139 @@
     ],
     "annotations": []
   },
+  "packages/dredd/test/fixtures/claims/api-3.0.3.yaml": {
+    "transactions": [
+      {
+        "name": "Claims API > /items > List items > 200 > application/json",
+        "request": {
+          "method": "GET",
+          "uri": "/items",
+          "headers": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ],
+          "body": ""
+        },
+        "response": {
+          "status": "200",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "X-Rate",
+              "value": "0"
+            }
+          ],
+          "body": "[{\"name\":\"\",\"email\":\"\",\"id\":0,\"created\":\"\",\"note\":\"\",\"tags\":[\"\"]}]",
+          "schema": "{\"type\":\"array\",\"items\":{\"allOf\":[{\"type\":\"object\",\"required\":[\"name\",\"email\"],\"properties\":{\"name\":{\"type\":\"string\"},\"email\":{\"type\":\"string\",\"format\":\"email\"}}},{\"type\":\"object\",\"required\":[\"id\",\"created\",\"note\",\"tags\"],\"properties\":{\"id\":{\"type\":\"integer\"},\"created\":{\"type\":\"string\",\"format\":\"date-time\"},\"note\":{\"type\":[\"string\",\"null\"]},\"tags\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}}}}]},\"$schema\":\"https://spec.openapis.org/oas/3.1/dialect/base\"}"
+        },
+        "origin": {
+          "filename": "apiDescription.yaml",
+          "apiName": "Claims API",
+          "resourceGroupName": "",
+          "resourceName": "/items",
+          "actionName": "List items",
+          "exampleName": "200 > application/json"
+        }
+      },
+      {
+        "name": "Claims API > /items > Create item > 201 > application/json",
+        "request": {
+          "method": "POST",
+          "uri": "/items",
+          "headers": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\"name\":\"a\",\"email\":\"a@b.ch\"}"
+        },
+        "response": {
+          "status": "201",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\"name\":\"\",\"email\":\"\",\"id\":0,\"created\":\"\",\"note\":\"\",\"tags\":[\"\"]}",
+          "schema": "{\"allOf\":[{\"type\":\"object\",\"required\":[\"name\",\"email\"],\"properties\":{\"name\":{\"type\":\"string\"},\"email\":{\"type\":\"string\",\"format\":\"email\"}}},{\"type\":\"object\",\"required\":[\"id\",\"created\",\"note\",\"tags\"],\"properties\":{\"id\":{\"type\":\"integer\"},\"created\":{\"type\":\"string\",\"format\":\"date-time\"},\"note\":{\"type\":[\"string\",\"null\"]},\"tags\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}}}}],\"$schema\":\"https://spec.openapis.org/oas/3.1/dialect/base\"}"
+        },
+        "origin": {
+          "filename": "apiDescription.yaml",
+          "apiName": "Claims API",
+          "resourceGroupName": "",
+          "resourceName": "/items",
+          "actionName": "Create item",
+          "exampleName": "201 > application/json"
+        }
+      },
+      {
+        "name": "Claims API > /items/{id} > Get item > 200 > application/json",
+        "request": {
+          "method": "GET",
+          "uri": "/items/7",
+          "headers": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ],
+          "body": ""
+        },
+        "response": {
+          "status": "200",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\"name\":\"\",\"email\":\"\",\"id\":0,\"created\":\"\",\"note\":\"\",\"tags\":[\"\"]}",
+          "schema": "{\"allOf\":[{\"type\":\"object\",\"required\":[\"name\",\"email\"],\"properties\":{\"name\":{\"type\":\"string\"},\"email\":{\"type\":\"string\",\"format\":\"email\"}}},{\"type\":\"object\",\"required\":[\"id\",\"created\",\"note\",\"tags\"],\"properties\":{\"id\":{\"type\":\"integer\"},\"created\":{\"type\":\"string\",\"format\":\"date-time\"},\"note\":{\"type\":[\"string\",\"null\"]},\"tags\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}}}}],\"$schema\":\"https://spec.openapis.org/oas/3.1/dialect/base\"}"
+        },
+        "origin": {
+          "filename": "apiDescription.yaml",
+          "apiName": "Claims API",
+          "resourceGroupName": "",
+          "resourceName": "/items/{id}",
+          "actionName": "Get item",
+          "exampleName": "200 > application/json"
+        }
+      },
+      {
+        "name": "Claims API > /items/{id} > Delete item > 204",
+        "request": {
+          "method": "DELETE",
+          "uri": "/items/7",
+          "headers": [],
+          "body": ""
+        },
+        "response": {
+          "status": "204",
+          "headers": []
+        },
+        "origin": {
+          "filename": "apiDescription.yaml",
+          "apiName": "Claims API",
+          "resourceGroupName": "",
+          "resourceName": "/items/{id}",
+          "actionName": "Delete item",
+          "exampleName": "204"
+        }
+      }
+    ],
+    "annotations": []
+  },
   "packages/dredd/test/fixtures/error-openapi.yaml": {
     "transactions": [
       {

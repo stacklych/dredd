@@ -1,3 +1,4 @@
+const { spawn } = require('child_process');
 const { setWorldConstructor } = require('@cucumber/cucumber');
 
 
@@ -27,6 +28,23 @@ function DreddWorld({ attach, parameters }) {
     exitStatus: null,
   };
 }
+
+
+// Runs the Dredd CLI with the scenario's description, location and options,
+// collecting its output and exit status.
+DreddWorld.prototype.runDredd = function runDredd(callback) {
+  const args = [
+    'bin/dredd',
+    this.dredd.apiDescription,
+    this.dredd.apiLocation,
+    '--no-color',
+  ].concat(this.dredd.args);
+
+  const cli = spawn('node', args);
+  cli.stdout.on('data', (data) => { this.dredd.output += data; });
+  cli.stderr.on('data', (data) => { this.dredd.output += data; });
+  cli.on('exit', (exitStatus) => { this.dredd.exitStatus = exitStatus; callback(); });
+};
 
 
 setWorldConstructor(DreddWorld);

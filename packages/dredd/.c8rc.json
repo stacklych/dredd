@@ -1,7 +1,19 @@
 {
   "all": true,
-  "include": ["lib/**/*.js", "lib/**/*.ts"],
-  "exclude": ["test/**", "build/**", "**/*-test.js"],
-  "reporter": ["text", "lcov"],
-  "report-dir": "./coverage"
+  "include": [
+    "lib/**/*.js",
+    "lib/**/*.ts"
+  ],
+  "exclude": [
+    "test/**",
+    "build/**",
+    "**/*-test.js"
+  ],
+  "reporter": [
+    "text",
+    "lcov"
+  ],
+  "report-dir": "./coverage",
+  "check-coverage": true,
+  "lines": 74
 }

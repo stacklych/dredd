@@ -25,8 +25,14 @@ for (const workspace of WORKSPACES) {
   try {
     execFileSync('yarn', ['workspace', workspace, script], {
       stdio: 'inherit',
+      // On Windows `yarn` is a .cmd shim, which Node only runs through a
+      // shell. The arguments are fixed names, so no quoting is needed.
+      shell: process.platform === 'win32',
     });
-  } catch {
+  } catch (error) {
+    if (error.status == null) {
+      console.error(`Could not run yarn: ${error.message}`);
+    }
     failed = true;
   }
 }
