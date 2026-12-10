@@ -49,7 +49,7 @@
     "caseless": "0.12.0",
     "clone": "2.1.2",
     "cross-spawn": "7.1.1",
-    "glob": "14.0.6",
+    "glob": "15.0.2",
     "html": "1.0.0",
     "http-proxy-agent": "9.1.0",
     "https-proxy-agent": "9.1.0",
