@@ -71,7 +71,7 @@
     "@types/node": "24.13.3",
     "@types/ramda": "0.32.0",
     "body-parser": "^2",
-    "chai": "6.2.2",
+    "chai": "6.3.0",
     "coffeescript": "2.7.0",
     "eslint": "^10",
     "eslint-config-prettier": "10.1.8",
