@@ -64,7 +64,7 @@
   "devDependencies": {
     "@cucumber/cucumber": "13.2.1",
     "@eslint/js": "^10",
-    "@types/async": "3.2.25",
+    "@types/async": "3.2.26",
     "@types/clone": "2.1.4",
     "@types/minimist": "1.2.5",
     "@types/mocha": "10.0.10",
