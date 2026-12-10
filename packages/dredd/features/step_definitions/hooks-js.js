@@ -1,4 +1,3 @@
-const { spawn } = require('child_process');
 const { expect } = require('chai');
 const { Given, When, Then } = require('@cucumber/cucumber');
 
@@ -16,17 +15,7 @@ Given(/^I have hooks adding auth to "POST \/articles"$/, function () {
 });
 
 When('I run Dredd', { timeout: 10 * 1000 }, function (callback) {
-  const args = [
-    'bin/dredd',
-    this.dredd.apiDescription,
-    this.dredd.apiLocation,
-    '--no-color',
-  ].concat(this.dredd.args);
-
-  const cli = spawn('node', args);
-  cli.stdout.on('data', (data) => { this.dredd.output += data; });
-  cli.stderr.on('data', (data) => { this.dredd.output += data; });
-  cli.on('exit', (exitStatus) => { this.dredd.exitStatus = exitStatus; callback(); });
+  this.runDredd(callback);
 });
 
 Then(/^the "GET \/articles" test passes$/, function () {
