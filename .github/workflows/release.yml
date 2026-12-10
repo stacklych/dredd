@@ -1,0 +1,72 @@
+name: release
+
+# Zero-touch release: merging a pull request that bumps the version in
+# packages/dredd/package.json tags v<version>, creates the GitHub Release and
+# starts publish-npm and publish-docker. A tag created with GITHUB_TOKEN does
+# not trigger other workflows, so the publish workflows are started with
+# workflow_dispatch (which GITHUB_TOKEN may trigger).
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'packages/dredd/package.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # create the tag and the GitHub Release
+      actions: write # start publish-npm and publish-docker
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Read version
+        id: version
+        run: |
+          dredd=$(node -p "require('./packages/dredd/package.json').version")
+          transactions=$(node -p "require('./packages/dredd-transactions/package.json').version")
+          if [ "$dredd" != "$transactions" ]; then
+            echo "::error::Versions differ: dredd $dredd, dredd-transactions $transactions (they are released in lockstep)"
+            exit 1
+          fi
+          echo "tag=v$dredd" >> "$GITHUB_OUTPUT"
+          if git rev-parse -q --verify "refs/tags/v$dredd" >/dev/null; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "v$dredd is already tagged; nothing to release."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Tag and create the GitHub Release
+        if: steps.version.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          notes=".github/release-notes/$TAG.md"
+          if [ -f "$notes" ]; then
+            gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --notes-file "$notes" --latest
+          else
+            gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --generate-notes --latest
+          fi
+
+      - name: Start publish-npm and publish-docker
+        if: steps.version.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          gh workflow run publish-npm.yml --ref main -f tag="$TAG"
+          gh workflow run publish-docker.yml --ref main -f tag="$TAG"

@@ -4,6 +4,12 @@ on:
   push:
     tags:
       - 'v*'
+  # Started by the release workflow, or by hand to re-publish an existing tag.
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing tag to publish, e.g. v0.7.0'
+        required: true
 
 env:
   IMAGE: stacklych/dredd
@@ -29,6 +35,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
 
       - name: Prepare platform pair
         run: |
@@ -107,9 +115,11 @@ jobs:
         uses: docker/metadata-action@c299e40c65443455700f0fdfc63efafe5b349051 # v5.10.0
         with:
           images: ${{ env.IMAGE }}
+          flavor: |
+            latest=true
           tags: |
-            type=semver,pattern={{version}}
-            type=semver,pattern={{major}}.{{minor}}
+            type=semver,pattern={{version}},value=${{ inputs.tag || github.ref_name }}
+            type=semver,pattern={{major}}.{{minor}},value=${{ inputs.tag || github.ref_name }}
 
       - name: Create manifest list and push
         working-directory: ${{ runner.temp }}/digests
