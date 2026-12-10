@@ -1,4 +1,4 @@
-FROM node:22-alpine AS build
+FROM node:25-alpine AS build
 WORKDIR /build
 COPY package.json yarn.lock ./
 COPY packages/dredd/package.json packages/dredd/
@@ -9,7 +9,7 @@ RUN yarn workspace @stacklych/dredd build
 
 # Production dependencies only: the runtime image must not ship
 # devDependencies (compilers, linters, test frameworks, test servers).
-FROM node:22-alpine AS deps
+FROM node:25-alpine AS deps
 WORKDIR /deps
 COPY package.json yarn.lock ./
 COPY packages/dredd/package.json packages/dredd/
@@ -23,7 +23,7 @@ RUN yarn install --frozen-lockfile --production --ignore-scripts \
     && mv node_modules/.dt-copy node_modules/@stacklych/dredd-transactions \
     && mkdir -p packages/dredd/node_modules
 
-FROM node:22-alpine
+FROM node:25-alpine
 WORKDIR /app
 # Hoisted deps first, then per-package deps overlaid on top
 COPY --from=deps /deps/node_modules ./node_modules
