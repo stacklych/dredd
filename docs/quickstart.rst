@@ -47,7 +47,7 @@ Create a file called ``api-description.yaml`` with the following content:
                      - message
 
 .. note::
-   The same description works as OpenAPI 3.0 — set ``openapi: 3.0.3`` instead. Dredd validates response data types for both versions.
+   The same description works as OpenAPI 3.0 or 3.2 — set ``openapi: 3.0.3`` or ``openapi: 3.2.0`` instead. Dredd validates response data types for all three versions.
 
 Implement Your API
 ------------------
