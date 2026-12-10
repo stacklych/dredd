@@ -24,6 +24,18 @@ continues independently at [stacklych/dredd](https://github.com/stacklych/dredd)
 Dredd supports **OpenAPI 3.0, 3.1, and 3.2 only**. API Blueprint and OpenAPI 2
 (Swagger) are not supported — convert older descriptions to OpenAPI 3 first.
 
+## What Dredd checks
+
+- **Only `2xx` responses are tested by default** (since v0.7.0). Other documented
+  responses are reported as skipped, because the request that produces a success
+  cannot also produce an error. Turn one on in a hook with
+  `transaction.skip = false` (and change the request), or name it in `--only`.
+- **`Content-Type`**: the media type must match. Parameters the description does
+  not name are allowed, so `application/json; charset=utf-8` (the Express and
+  Fastify default) matches `application/json` (since v0.7.0).
+- Required path and query parameters need an `example`, `default`, `const` or
+  `enum` value; otherwise the operation produces no tests.
+
 ## Requirements
 
 - Node.js **>= 22.22.2**
