@@ -5,7 +5,7 @@ import express from 'express';
 import fs from 'fs';
 import https from 'https';
 import path from 'path';
-import ps from 'ps-node';
+import { execFile } from 'child_process';
 import spawn from 'cross-spawn';
 
 import logger from '../../lib/logger';
@@ -275,9 +275,62 @@ export const runCLIWithServer = (args, app, serverPort, callback) => {
   });
 };
 
+// Lists the processes whose command line contains `pattern` (path separators
+// normalized to '/'), as [{ pid }]. Uses PowerShell on Windows, where the
+// `wmic` tool that older process-listing packages relied on is gone.
+function findProcesses(pattern, callback) {
+  const parse = (rows) =>
+    rows
+      .filter(
+        ({ pid, command }) =>
+          pid !== process.pid &&
+          (command || '').replace(/\\/g, '/').includes(pattern),
+      )
+      .map(({ pid }) => ({ pid }));
+
+  if (process.platform === 'win32') {
+    execFile(
+      'powershell.exe',
+      [
+        '-NoProfile',
+        '-Command',
+        'Get-CimInstance Win32_Process | Select-Object ProcessId,CommandLine | ConvertTo-Json -Compress',
+      ],
+      { maxBuffer: 16 * 1024 * 1024 },
+      (error, stdout) => {
+        if (error) {
+          return callback(error);
+        }
+        const list = [].concat(JSON.parse(stdout || '[]'));
+        return callback(
+          null,
+          parse(
+            list.map((row) => ({
+              pid: row.ProcessId,
+              command: row.CommandLine,
+            })),
+          ),
+        );
+      },
+    );
+    return;
+  }
+  execFile('ps', ['-A', '-o', 'pid=,args='], (error, stdout) => {
+    if (error) {
+      return callback(error);
+    }
+    const rows = stdout
+      .split('\n')
+      .map((line) => line.trim().match(/^(\d+)\s+(.*)$/))
+      .filter(Boolean)
+      .map((match) => ({ pid: Number(match[1]), command: match[2] }));
+    return callback(null, parse(rows));
+  });
+}
+
 // Checks whether there's a process with name matching given pattern.
 export const isProcessRunning = (pattern, callback) =>
-  ps.lookup({ arguments: pattern }, (err, processList) =>
+  findProcesses(pattern, (err, processList) =>
     callback(err, !!(processList ? processList.length : undefined)),
   );
 
@@ -299,7 +352,7 @@ export const kill = (pid, callback) => {
 // Kills processes which have names matching given pattern. Does
 // nothing if there are no matching processes.
 export const killAll = (pattern, callback) =>
-  ps.lookup({ arguments: pattern }, (err, processList) => {
+  findProcesses(pattern, (err, processList) => {
     if (err || !processList.length) {
       return callback(err);
     }
