@@ -1,0 +1,27 @@
+openapi: "3.0.3"
+info:
+  title: Media type ranges API
+  version: "1.0"
+paths:
+  /any:
+    get:
+      responses:
+        "200":
+          description: Any media type
+          content:
+            "*/*":
+              example: '{"id":"1"}'
+  /application:
+    get:
+      responses:
+        "200":
+          description: Any application media type
+          content:
+            "application/*": {}
+  /text:
+    get:
+      responses:
+        "200":
+          description: Any text media type, but the API sends JSON
+          content:
+            "text/*": {}
