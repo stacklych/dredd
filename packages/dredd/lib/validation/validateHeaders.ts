@@ -34,14 +34,28 @@ function parseMediaType(value: string): MediaType {
   return { essence: essence.trim().toLowerCase(), parameters };
 }
 
+// The expected `type/subtype` may be a media type range, which OpenAPI allows
+// as a `content` key: `*/*` matches any media type and `type/*` any subtype of
+// `type`.
+function essenceMatches(expected: string, actual: string): boolean {
+  if (expected === '*/*') {
+    return true;
+  }
+  if (expected.endsWith('/*')) {
+    return actual.startsWith(expected.slice(0, -1));
+  }
+  return expected === actual;
+}
+
 // A real media type matches the expected one when `type/subtype` is the same
-// and it carries every parameter the description names, with the same value.
-// Parameters the description does not name (typically `charset=utf-8`, which
-// Express and Fastify add by default) are allowed.
+// (or falls in the expected range) and it carries every parameter the
+// description names, with the same value. Parameters the description does not
+// name (typically `charset=utf-8`, which Express and Fastify add by default)
+// are allowed.
 function mediaTypeMatches(expectedValue: string, actualValue: string): boolean {
   const expected = parseMediaType(expectedValue);
   const actual = parseMediaType(actualValue);
-  if (expected.essence !== actual.essence) {
+  if (!essenceMatches(expected.essence, actual.essence)) {
     return false;
   }
   return Object.keys(expected.parameters).every(
@@ -64,8 +78,9 @@ function lowerKeyMap(
 //   - header keys are matched case-insensitively;
 //   - every expected header must be present (else "Missing required property");
 //   - for `content-type`/`accept`, the media type must match (else "No enum
-//     match for: \"<actual>\""): same type/subtype, case-insensitively, and
-//     every parameter the description names; extra real parameters such as
+//     match for: \"<actual>\""): same type/subtype, case-insensitively (or
+//     within an expected range such as `*/*`), and every parameter the
+//     description names; extra real parameters such as
 //     `charset` are allowed (gavel required an exact match here);
 //   - extra real headers are allowed.
 export default function validateHeaders(

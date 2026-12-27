@@ -26,15 +26,21 @@ function isParseableJson(body: string): boolean {
   }
 }
 
+// A media type range such as `*/*` or `application/*` (allowed as an OpenAPI
+// `content` key) names no concrete format.
+function isMediaTypeRange(mediaType: string): boolean {
+  return mediaType.split(';')[0].trim().endsWith('/*');
+}
+
 // Resolves the media type gavel attributes to a side: the explicit
-// `Content-Type` header if present, otherwise sniffed from the body
-// (`application/json` when it parses as JSON, else `text/plain`).
+// `Content-Type` header if present and not a range, otherwise sniffed from
+// the body (`application/json` when it parses as JSON, else `text/plain`).
 function resolveMediaType(
   headers: Record<string, string> = {},
   body = '',
 ): string {
   const contentType = getContentType(headers);
-  if (contentType) {
+  if (contentType && !isMediaTypeRange(contentType)) {
     return contentType;
   }
   return isParseableJson(body) ? 'application/json' : 'text/plain';

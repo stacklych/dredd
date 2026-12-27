@@ -94,6 +94,30 @@ describe('in-house validator', () => {
       );
     });
 
+    it('matches any media type against the */* range', () => {
+      const expected = { 'content-type': '*/*' };
+      assert.isTrue(run(expected, J).valid);
+      assert.isTrue(
+        run(expected, { 'content-type': 'text/plain; charset=utf-8' }).valid,
+      );
+    });
+
+    it('matches any subtype against a type/* range', () => {
+      const expected = { 'content-type': 'application/*' };
+      assert.isTrue(
+        run(expected, { 'content-type': 'application/json; charset=utf-8' })
+          .valid,
+      );
+      assert.isTrue(run(expected, { 'content-type': 'Application/XML' }).valid);
+      assert.deepEqual(
+        messages(run(expected, { 'content-type': 'text/plain' })),
+        ['At \'/content-type\' No enum match for: "text/plain"'],
+      );
+      assert.isFalse(
+        run(expected, { 'content-type': 'applicationx/json' }).valid,
+      );
+    });
+
     it('enforces the accept header value too', () => {
       assert.deepEqual(messages(run({ accept: 'a' }, { accept: 'b' })), [
         'At \'/accept\' No enum match for: "b"',
@@ -181,6 +205,23 @@ describe('in-house validator', () => {
       assert.deepEqual(messages(run('{"a":1}', 'plain text', {}, {})), [
         "Can't validate actual media type 'text/plain' against the expected media type 'application/json'.",
       ]);
+    });
+    it('takes the expected format from the body when the content-type is a range', () => {
+      const R = { 'content-type': '*/*' };
+      assert.deepEqual(messages(run('{"a":1,"b":2}', '{"a":1}', R, J)), [
+        "At '/b' Missing required property: b",
+      ]);
+      assert.isTrue(run('{"a":1}', '{"a":2}', R, J).valid);
+      assert.isTrue(
+        run(
+          'Foo',
+          'Foo',
+          { 'content-type': 'text/*' },
+          {
+            'content-type': 'text/plain',
+          },
+        ).valid,
+      );
     });
   });
 

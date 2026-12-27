@@ -84,6 +84,7 @@ Response Headers Expectations
 -  Names of headers are validated in the case-insensitive way.
 -  Only values of headers significant for content negotiation are validated.
 -  For ``Content-Type``, the media type (e.g. ``application/json``) must match, ignoring letter case. Parameters the API description names, such as ``charset=utf-8`` in ``text/plain; charset=utf-8``, must be present with the same value. Parameters it does not name are allowed, so ``application/json; charset=utf-8`` (the default of Express and Fastify) matches ``application/json``.
+-  A media type range in the API description matches every media type in it: ``*/*`` matches any media type, and ``application/*`` any ``application`` subtype. A range names no body format, so Dredd takes the format of an example body from the body itself.
 -  All other headers values can differ.
 
 In OpenAPI 3 documents, Dredd takes the response ``Content-Type`` from the selected response ``content`` media type. Expected response headers are taken from the required entries of the response ``headers`` object.
