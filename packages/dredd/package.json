@@ -68,7 +68,7 @@
     "@types/clone": "2.1.4",
     "@types/minimist": "1.2.5",
     "@types/mocha": "10.0.10",
-    "@types/node": "24.13.3",
+    "@types/node": "26.6.11",
     "@types/ramda": "0.32.0",
     "body-parser": "^2",
     "chai": "6.3.0",
