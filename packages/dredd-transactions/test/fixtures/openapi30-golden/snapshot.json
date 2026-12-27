@@ -1619,6 +1619,105 @@
       }
     ]
   },
+  "packages/dredd/test/fixtures/media-type-ranges-3.0.3.yaml": {
+    "transactions": [
+      {
+        "name": "Media type ranges API > /any > GET > 200 > */*",
+        "request": {
+          "method": "GET",
+          "uri": "/any",
+          "headers": [
+            {
+              "name": "Accept",
+              "value": "*/*"
+            }
+          ],
+          "body": ""
+        },
+        "response": {
+          "status": "200",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "*/*"
+            }
+          ],
+          "body": "{\"id\":\"1\"}"
+        },
+        "origin": {
+          "filename": "apiDescription.yaml",
+          "apiName": "Media type ranges API",
+          "resourceGroupName": "",
+          "resourceName": "/any",
+          "actionName": "GET",
+          "exampleName": "200 > */*"
+        }
+      },
+      {
+        "name": "Media type ranges API > /application > GET > 200 > application/*",
+        "request": {
+          "method": "GET",
+          "uri": "/application",
+          "headers": [
+            {
+              "name": "Accept",
+              "value": "application/*"
+            }
+          ],
+          "body": ""
+        },
+        "response": {
+          "status": "200",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "application/*"
+            }
+          ]
+        },
+        "origin": {
+          "filename": "apiDescription.yaml",
+          "apiName": "Media type ranges API",
+          "resourceGroupName": "",
+          "resourceName": "/application",
+          "actionName": "GET",
+          "exampleName": "200 > application/*"
+        }
+      },
+      {
+        "name": "Media type ranges API > /text > GET > 200 > text/*",
+        "request": {
+          "method": "GET",
+          "uri": "/text",
+          "headers": [
+            {
+              "name": "Accept",
+              "value": "text/*"
+            }
+          ],
+          "body": ""
+        },
+        "response": {
+          "status": "200",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/*"
+            }
+          ]
+        },
+        "origin": {
+          "filename": "apiDescription.yaml",
+          "apiName": "Media type ranges API",
+          "resourceGroupName": "",
+          "resourceName": "/text",
+          "actionName": "GET",
+          "exampleName": "200 > text/*"
+        }
+      }
+    ],
+    "annotations": []
+  },
   "packages/dredd/test/fixtures/multifile/greeting.yaml": {
     "transactions": [
       {
