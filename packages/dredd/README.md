@@ -35,6 +35,8 @@ Dredd supports **OpenAPI 3.0, 3.1, and 3.2 only**. API Blueprint and OpenAPI 2
 - `Content-Type` must have the documented media type. Parameters the
   description does not name, such as the `charset=utf-8` that Express and
   Fastify add, are accepted.
+- A documented media type range matches every type in it: `*/*` accepts any
+  `Content-Type`, `application/*` any `application` subtype.
 
 ## Requirements
 
