@@ -62,7 +62,7 @@
     "winston": "3.19.0"
   },
   "devDependencies": {
-    "@cucumber/cucumber": "13.2.1",
+    "@cucumber/cucumber": "13.3.0",
     "@eslint/js": "^10",
     "@types/async": "3.2.26",
     "@types/clone": "2.1.4",
